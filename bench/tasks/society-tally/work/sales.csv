@@ -1,0 +1,5 @@
+id,status,amount
+1,paid,$1000.00
+2,refunded,$50.00
+3,paid,234.50
+4,pending,99

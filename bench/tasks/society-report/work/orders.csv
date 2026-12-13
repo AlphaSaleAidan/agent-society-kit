@@ -1,0 +1,8 @@
+order,customer,amount,status
+1,Ada,200.00,done
+2,Ben,150.00,done
+3,Ada,110.00,done
+4,Cy,90.50,done
+5,Ben,500.00,cancelled
+6,Dee,12.00,done
+7,Cy,10.00,done

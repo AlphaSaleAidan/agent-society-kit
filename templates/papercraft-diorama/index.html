@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>papercraft - pop-up world (three.js template)</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #c9b27e; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .hint { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); font: italic 14px/1.3 Georgia, 'Times New Roman', serif;
+          color: #fff6e4; opacity: .85; letter-spacing: .03em; pointer-events: none; text-shadow: 0 1px 3px #5a3a20; }
+  /* landing-page overlay: a paper card over the scene; only the card takes clicks, so dragging the world still works */
+  .card { position: fixed; left: 24px; top: 24px; max-width: 340px; padding: 22px 24px 20px; background: #fff8ea; color: #3b2a1a;
+          font: 15px/1.5 Georgia, 'Times New Roman', serif; box-shadow: 0 2px 0 #e7d9bd, 0 14px 30px rgba(60, 38, 18, .28);
+          clip-path: polygon(0 3%, 6% 0, 18% 2%, 31% 0, 47% 2%, 62% 0, 78% 2%, 92% 0, 100% 3%, 99% 34%, 100% 66%, 98% 100%,
+                             84% 98%, 66% 100%, 49% 98%, 33% 100%, 17% 98%, 2% 100%, 0 70%, 1% 36%); z-index: 5; }
+  .card h1 { margin: 0 0 6px; font-size: 30px; line-height: 1.1; letter-spacing: .01em; }
+  .card p { margin: 0 0 16px; }
+  .card .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .card button, .card a { font: 600 14px/1 Georgia, serif; padding: 11px 16px; border-radius: 3px; cursor: pointer; text-decoration: none; }
+  .card button { background: #a3502c; color: #fff8ea; border: 0; }
+  .card a { color: #a3502c; border: 1.5px solid #a3502c; }
+  .card[hidden] { display: none; }
+  @media (max-width: 600px) { .card { left: 12px; right: 12px; top: auto; bottom: 56px; max-width: none; } .card h1 { font-size: 24px; } }
+</style>
+<!-- "papercraft/" points at the folder that holds lib/ and examples/ (this folder). three.js r187 loads from the jsDelivr CDN. -->
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js", "papercraft/": "./" } }</script>
+</head>
+<body>
+<section class="card" id="card" aria-label="Paper Valley">
+  <h1>Paper Valley</h1>
+  <p>A pop-up countryside you can walk through. Swap in your own story, buildings and colours.</p>
+  <div class="row"><button type="button" id="tour">Take the tour</button><a href="mailto:hello@example.com">Get in touch</a></div>
+</section>
+<script>document.getElementById('tour').onclick = () => { document.getElementById('card').hidden = true; };</script>
+<div class="hint" id="hint">arrows / WASD to walk - click to fold the world flat - drag to look around</div>
+<!-- A pop-up world seen from INSIDE it: the camera looks down into the world, the printed ground runs past every edge,
+     dense groups of printed cards rise on hinges, a tilt-shift macro lens. harness.js is the fixed harness (renderer,
+     light, lens, clock, walking, capture hook); scene.js is the countryside WORKED EXAMPLE: write your own scene.js
+     with your own pieces. Serve this folder over http (npx serve .) and open it.
+     ?capture ?test ?mood=golden|dusk|night ?walk ?still ?roam ?diag=key ?ss=2 -->
+<script type="module" src="./scene.js"></script>
+</body>
+</html>

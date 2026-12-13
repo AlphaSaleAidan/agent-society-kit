@@ -1,0 +1,18 @@
+import json, re, shutil, subprocess, sys, os, tempfile; sys.path.insert(0, os.path.dirname(__file__)); from _lib import *
+src = read('scene.js'); T = tempfile.mkdtemp()
+item('scene.js exists', src)
+if src: open(os.path.join(T, 'scene.js'), 'w').write(src)
+# the check runs its own copy of the harness, not the one in the work folder (L12)
+shutil.copy(os.path.join(os.path.dirname(__file__), 'three-scene.harness.mjs'), os.path.join(T, 'check.mjs'))
+p = subprocess.run(['node', 'check.mjs'], capture_output=True, text=True, cwd=T, timeout=60)
+try: r = json.loads(p.stdout.strip().splitlines()[-1])
+except Exception: r = {}
+names = ' '.join(r.get('names', [])).lower()
+item('runs: Scene + PerspectiveCamera aimed', r.get('scene') == 'Scene' and r.get('camera') == 'PerspectiveCamera' and r.get('looked'))
+item('>= 6 meshes, all named', r.get('meshes', 0) >= 6 and r.get('unnamed', 1) == 0)
+item('ground, roof, sign, 3 crates named', all(k in names for k in ('ground', 'sign')) and ('roof' in names or 'awning' in names or 'canopy' in names) and names.count('crate') >= 3)
+item('key + ambient light', 'AmbientLight' in r.get('lights', []) and any(l in r.get('lights', []) for l in ('DirectionalLight', 'SpotLight', 'PointLight')))
+item('update(t) reproducible', r.get('reproducible'))
+item('update(t) moves something', r.get('moves'))
+item('no clocks/random/imports/loads', src and not re.search(r'Date\.now|performance\.now|Math\.random|^\s*import\s|Loader\b', src, re.M))
+done()

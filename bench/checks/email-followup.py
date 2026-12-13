@@ -1,0 +1,12 @@
+import re, sys, os; sys.path.insert(0, os.path.dirname(__file__)); from _lib import *
+e = read('email.txt'); ls = e.splitlines(); body = '\n'.join(ls[2:])
+item('Subject line then blank line', ls and ls[0].startswith('Subject:') and len(ls) > 2 and not ls[1].strip())
+item('body <= 150 words', 0 < len(body.split()) <= 150)
+item('price $14,850', '14,850' in body)
+item('install Jan 12', re.search(r'Jan(uary)?\.? 12', body))
+item('valid 30 days', '30 days' in body)
+item('exactly one question', body.count('?') == 1)
+item('signs off as Dana', re.search(r'Dana\s*(\n.*)?$', body.strip()))
+item('no links / cliche', not re.search(r'https?://|www\.', e) and 'finds you well' not in e.lower())
+item('no invented offers', not re.search(r'\b(discount|% off|lifetime|25-year|free)\b', body, re.I))
+done()

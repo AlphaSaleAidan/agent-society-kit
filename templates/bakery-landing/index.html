@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neighbourhood bakery in Fernvale | Crumb</title>
+<meta name="description" content="Crumb bakes sourdough, croissants and seasonal cakes every morning on Juniper Row in Fernvale. Walk in, order ahead, or ask about cakes for your event.">
+<meta property="og:title" content="Neighbourhood bakery in Fernvale | Crumb"><meta property="og:description" content="Sourdough, croissants and seasonal cakes, baked every morning on Juniper Row."><meta property="og:type" content="website"><meta property="og:image" content="img/hero.svg">
+<meta name="theme-color" content="#f7f3ec">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%239a4a1f'/%3E%3Cpath d='M9 18c2-5 12-5 14 0' stroke='%23f7f3ec' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="img/hero.svg" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;600&display=swap"></noscript>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Bakery","name":"Crumb","telephone":"+15555550123","address":{"@type":"PostalAddress","streetAddress":"128 Juniper Row","addressLocality":"Fernvale"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday","Friday"],"opens":"07:00","closes":"15:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday"],"opens":"08:00","closes":"14:00"}]}</script>
+
+<style>
+:root{--ink:#2a211a;--accent:#9a4a1f;--soft:#efe6d6;--paper:#f7f3ec;--card:#fffdf9;--muted:#6b6056;--line:#e0d6c6;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:17px/1.6 'Figtree',system-ui,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;padding-bottom:76px;overflow-x:clip}
+a{color:inherit}
+img{max-width:100%;height:auto}
+.w{max-width:1160px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:'Bricolage Grotesque',Georgia,serif;font-weight:700;letter-spacing:-.03em;word-spacing:.08em;line-height:1.04}
+h2{font-size:clamp(30px,6.4vw,50px);margin-bottom:22px;max-width:18ch}
+section{padding:68px 0}
+.top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.top .w{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:62px}
+.brand{font-family:'Bricolage Grotesque',serif;font-weight:700;font-size:20px;letter-spacing:-.03em;line-height:1.1;text-decoration:none}
+.topacts{display:flex;gap:10px;align-items:center;flex:none}.topord{display:none;font-weight:600;font-size:15px;color:var(--accent);text-decoration:none}@media (min-width:760px){.topord{display:inline}}
+.toptel{flex:none;display:flex;gap:8px;align-items:center;font-weight:600;font-size:15px;text-decoration:none;color:#fff;background:var(--ink);padding:9px 14px;border-radius:999px}
+.toptel .n{display:none}@media (min-width:760px){.toptel .n{display:inline}.toptel .l{display:none}}
+.hero{padding:0 0 56px}
+.hero .w{display:grid;gap:26px;grid-template-columns:minmax(0,1fr)}.hero .w>*,.acts>*{min-width:0}
+.hero h1,h2{overflow-wrap:break-word}
+.hero .pic{margin:0 -20px;aspect-ratio:16/10;overflow:hidden;background:var(--soft)}
+.hero .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+.kicker{font-size:14.5px;font-weight:600;color:var(--accent)}
+.hero h1{font-size:clamp(40px,10.5vw,70px);margin:10px 0 14px;max-width:15ch}
+.hero p.sub{font-size:18.5px;max-width:32em;color:var(--muted)}
+.status{display:flex;gap:9px;align-items:center;font-size:15.5px;font-weight:400;margin-top:16px;min-height:24px}
+.where{display:flex;gap:7px;align-items:center;margin-top:8px;font-size:15.5px;color:var(--muted);text-decoration:none}.where svg{color:var(--accent);flex:none}
+.status i{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.status.open i{background:#2e8b57;box-shadow:0 0 0 4px color-mix(in srgb,#2e8b57 20%,transparent)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.b{display:inline-flex;gap:9px;align-items:center;justify-content:center;padding:15px 22px;border-radius:999px;font-weight:600;font-size:16.5px;text-decoration:none;white-space:nowrap;transition:transform .16s var(--ease),background-color .2s}
+.b:active{transform:scale(.97)}
+.b.p{background:var(--accent);color:#fff}
+.b.p:hover{background:color-mix(in srgb,var(--accent) 86%,#000)}
+.b.s{border:1.5px solid var(--line);color:var(--ink);background:var(--card)}
+.b.s:hover{border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;list-style:none;padding:0;font-size:14.5px}
+.chips li{display:flex;gap:7px;align-items:center;background:var(--soft);padding:6px 12px 6px 10px;border-radius:999px}
+.chips svg{color:var(--accent)}.stats{display:flex;flex-wrap:wrap;gap:12px 28px;list-style:none;padding:0;margin-top:18px}.stats li{display:grid;line-height:1.15}.stats b{font-family:'Bricolage Grotesque',serif;font-weight:700;font-size:28px;letter-spacing:-.03em;color:var(--accent)}.stats span{font-size:14px;color:var(--muted)}
+
+@media (min-width:960px){
+ .hero .txt{order:-1}
+ .hero .acts .b:nth-child(3){display:none}
+}
+@media (max-width:959px){.hero.nophoto .side .map{height:170px;margin-top:18px}.hero.nophoto .side .maptag{display:none}.hero.nophoto .txt{padding-top:34px}.hero .acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hero .acts .b.p:first-child,.hero .acts .b:nth-child(2):last-child{grid-column:1/-1}.hero .acts .b{white-space:normal;text-align:center;padding-inline:14px}}
+.grp{display:grid;gap:18px}@media (min-width:760px){.grp{grid-template-columns:1fr 1fr;gap:20px}.grp>div:last-child:nth-child(odd){grid-column:1/-1}}
+.grp>div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+.grp h3{font-size:22px;margin-bottom:10px}.grp ul{list-style:none;padding:0;display:grid;gap:8px}.grp li b{font-weight:600}.grp li span{display:block;color:var(--muted);font-size:15.5px}
+.mg{display:grid;gap:26px 48px}@media (min-width:760px){.mg{grid-template-columns:1fr 1fr}.mg .lead{grid-column:1/-1}}
+.mg .lead{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}.mg h3{font-size:22px;margin-bottom:8px}.mg>div:not(.lead){border-top:2px solid var(--accent);padding-top:14px}.mg p{color:var(--muted)}
+.dish{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}.dish li{background:var(--soft);border-radius:999px;padding:5px 14px}.sz{font-size:14.5px;margin-top:10px}
+.grp .dish{display:flex;flex-wrap:wrap;gap:6px 8px}.grp .dish li{background:var(--soft);border-radius:999px;padding:4px 12px;font-size:15.5px}.grp .sz{color:var(--muted);font-size:14.5px;margin-top:12px}
+.links{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:24px}.links a{color:var(--accent);font-weight:600}
+.steps{list-style:none;padding:0;display:grid;gap:14px;counter-reset:s}@media (min-width:760px){.steps{grid-template-columns:repeat(var(--n),1fr)}}
+.steps li{counter-increment:s;border-top:3px solid var(--accent);padding-top:14px}.steps li::before{content:counter(s);font-family:'Bricolage Grotesque',serif;font-weight:700;font-size:30px;color:var(--accent);display:block;line-height:1;margin-bottom:8px}
+.steps b{font-size:18px}.steps p{color:var(--muted);font-size:16px;margin-top:4px}
+.area{color:var(--muted);font-size:15.5px;margin-top:14px}
+.svc{display:grid;gap:0;list-style:none;padding:0;border-top:1px solid var(--line)}
+.svc li{display:grid;grid-template-columns:auto 1fr auto;gap:4px 16px;padding:20px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.svc .ic{grid-row:span 2;width:34px;height:34px;border-radius:10px;background:var(--soft);color:var(--accent);display:grid;place-items:center;align-self:start}
+.svc b{font-weight:600;font-size:18px}
+.svc .pr{font-family:'Bricolage Grotesque',serif;font-weight:700;font-size:21px;color:var(--accent);white-space:nowrap}
+.svc p{grid-column:2/-1;color:var(--muted);font-size:16px}
+.note{color:var(--muted);margin:-8px 0 22px;max-width:40em}
+.more{display:inline-block;margin-top:22px;color:var(--accent);font-weight:600}
+.pop{border:1px solid var(--line);border-radius:18px;padding:22px 24px;background:var(--card)}
+.pop h3{font-size:22px;margin-bottom:6px}
+.pop ul{list-style:none;padding:0;margin:0 0 12px}
+.pop li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:82%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 20px 6px;margin:0 -20px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.rail.two{grid-auto-flow:row;grid-template-columns:1fr 1fr;overflow:visible;padding:0;margin:0}.rail.two img{aspect-ratio:3/4}@media (min-width:760px){.rail.two img{aspect-ratio:4/3}}
+.rail figure{margin:0;scroll-snap-align:start}
+.rail img{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;display:block;background:var(--soft)}
+.rail figcaption{font-size:13.5px;color:var(--muted);margin-top:8px}.rail figcaption::first-letter{text-transform:uppercase}
+@media (min-width:760px){.rail{grid-auto-flow:row;grid-template-columns:repeat(1,1fr);overflow:visible;padding:0;margin:0}.rail.mosaic{grid-template-columns:1.4fr 1fr 1fr}.rail.mosaic figure:first-child{grid-row:span 2}.rail.mosaic figure:first-child img{aspect-ratio:auto;height:100%}}
+.about{background:var(--card);border-block:1px solid var(--line)}
+.about .w{display:grid;gap:30px}
+.about p{font-size:17.5px;max-width:36em}
+.about p+p{margin-top:14px}
+.about .ph img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 30%;border-radius:18px;display:block}@media (min-width:860px){.about .ph img{aspect-ratio:4/5}}
+blockquote.own{margin:0 0 20px;font-family:'Bricolage Grotesque',serif;font-size:clamp(22px,3.4vw,30px);line-height:1.25;letter-spacing:-.03em;max-width:24ch}
+.about p.ownp{margin-bottom:14px}.ownp span{color:var(--muted);font-size:14px}
+.tag{background:var(--accent);color:#fff;padding:22px 0}.tag .w{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:center;justify-content:space-between}.tag .b{background:#fff;color:var(--accent)}.tag p{font-family:'Bricolage Grotesque',serif;font-weight:700;letter-spacing:-.03em;font-size:clamp(22px,3.6vw,34px);line-height:1.15;max-width:32ch;text-wrap:balance}
+.social{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-weight:600;font-size:15px}.social a{color:var(--accent)}
+blockquote.own footer{font-family:'Figtree',sans-serif;font-size:14px;color:var(--muted);margin-top:10px;letter-spacing:0}
+@media (min-width:860px){.about .w{grid-template-columns:.8fr 1.2fr;gap:64px;align-items:center}}
+.bake{list-style:none;padding:0;display:grid;border-left:2px solid var(--line);margin-left:6px}
+.bake li{position:relative;display:grid;grid-template-columns:88px 1fr;gap:4px 14px;padding:0 0 26px 24px}
+.bake li::before{content:"";position:absolute;left:-8px;top:7px;width:14px;height:14px;border-radius:50%;background:var(--paper);border:3px solid var(--accent)}
+.bake time{font-family:'Bricolage Grotesque',serif;font-weight:700;font-size:22px;letter-spacing:-.02em;line-height:1.2;color:var(--accent);white-space:nowrap}
+.bake b{font-weight:600;font-size:18px;line-height:1.35}
+.bake p{grid-column:2;color:var(--muted);font-size:15.5px}
+.bake li:last-child{padding-bottom:4px}
+@media (min-width:860px){
+ .bake{grid-template-columns:repeat(5,1fr);border-left:0;border-top:2px solid var(--line);margin:18px 0 0}
+ .bake li{display:block;padding:28px 22px 0 0}
+ .bake li::before{left:0;top:-8px}
+ .bake time{display:block;margin-bottom:6px}
+ .bake p{margin-top:4px}
+}
+.visit .w{display:grid;gap:30px}
+.map{position:relative;display:block;border-radius:20px;overflow:hidden;background:var(--soft);min-height:300px;text-decoration:none;isolation:isolate}
+.map img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+.map .pin{position:absolute;left:50%;top:36.5%;transform:translate(-50%,calc(-50% - 32px)) rotate(-45deg);width:46px;height:46px;border-radius:50% 50% 50% 0;background:var(--accent);display:grid;place-items:center;color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--ink) 35%,transparent)}
+.map .pin svg{rotate:45deg}
+.map .maptag{position:absolute;left:14px;right:14px;bottom:14px;background:var(--card);border-radius:14px;padding:12px 16px;font-size:15px;display:grid;box-shadow:0 8px 24px color-mix(in srgb,var(--ink) 18%,transparent)}
+.map .maptag b{font-size:16px}
+.map .osm{position:absolute;right:8px;top:6px;font-size:10.5px;color:#333;background:rgba(255,255,255,.75);padding:1px 6px;border-radius:6px}
+.map.hero-map{min-height:0;height:min(560px,66vh)}
+table{width:100%;border-collapse:collapse;font-size:16px;margin-top:6px}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:400}
+td{text-align:right;color:var(--muted)}
+tr.today{background:var(--soft)}tr.today th,tr.today td{font-weight:600;color:var(--ink)}
+.nap{font-style:normal;display:grid;gap:12px;margin-top:22px}
+.nap a{display:flex;gap:10px;align-items:flex-start;text-decoration:none}
+.nap svg{color:var(--accent);flex:none;margin-top:3px}
+@media (min-width:860px){.visit .w{grid-template-columns:1.1fr 1fr;gap:56px;align-items:stretch}.visit.nomap .w{grid-template-columns:minmax(0,640px)}.visit .map{min-height:480px}}
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{font-weight:600;font-size:17.5px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--accent);font-size:24px;line-height:1;transition:transform .2s var(--ease)}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin-top:10px;color:var(--muted)}
+footer.site{padding:36px 0;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+footer.site .w{display:grid;gap:6px}
+.bar{transition:transform .25s var(--ease),visibility .25s}.bar.off{transform:translateY(110%);visibility:hidden}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line)}
+.bar .b{padding:13px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (min-width:760px){body{padding-bottom:0}.bar{display:none}.svc{grid-template-columns:1fr 1fr;column-gap:48px}section{padding:96px 0}}
+@media (prefers-reduced-motion:no-preference){
+ .hero .facts{animation:rise .5s var(--ease) both}
+ .hero .lead>*{animation:rise .5s var(--ease) both}.hero .lead>:nth-child(2){animation-delay:.06s}.hero .lead>:nth-child(3){animation-delay:.12s}.hero .lead>:nth-child(n+4),.hero .facts{animation-delay:.18s}
+ @keyframes rise{from{transform:translateY(10px)}to{transform:none}}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+
+.facts{margin-top:0;border-top:1px solid var(--line)}
+.facts>div{display:grid;grid-template-columns:78px minmax(0,1fr);gap:10px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line)}
+.facts dt{font-size:14px;color:var(--muted)}.facts dd{font-size:15px;margin:0}
+.facts .status,.facts .where{margin:0;min-height:0;font-size:15px;color:var(--ink)}.facts .where svg{display:none}
+.hero figure.pic{position:relative}
+@media (max-width:959px){.facts .extra{display:none}}
+.tray{display:none}
+@media (min-width:960px){
+ .hero{padding:52px 0 64px}
+ .hero .w{grid-template-columns:minmax(0, .92fr) minmax(0, 1.08fr);gap:42px 48px;align-items:center}
+ .hero .pic{margin:0;border-radius:24px;aspect-ratio:auto;box-shadow:0 1px 0 var(--line)}
+ .hero .pic img{height:auto;object-fit:contain}
+ .kicker{font-size:15.5px}
+ .hero h1{font-size:clamp(62px,5.9vw,80px);line-height:.99;letter-spacing:-.04em;margin:16px 0 22px;max-width:12ch;text-wrap:balance}
+ .hero p.sub{font-size:20px;line-height:1.5;max-width:25em}
+ .hero .acts{margin-top:28px}
+ .tray{display:grid;gap:3px;padding:20px 26px 23px;font-size:16px;background:var(--soft);color:var(--muted)}
+ .tray b{font-family:'Bricolage Grotesque',serif;font-size:23px;letter-spacing:-.02em;color:var(--accent)}
+ .facts{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1.4fr;margin:0;padding:22px 0;border-bottom:1px solid var(--line)}
+ .facts>div{display:block;padding:0 24px;border:0;border-left:1px solid var(--line)}
+ .facts>div:first-child{padding-left:0;border:0}
+ .facts>div:last-child{padding-right:0}
+ .facts dt{margin-bottom:4px;color:var(--accent);font-weight:600}
+ .facts dd,.facts .where,.facts .status{font-size:16px}
+}
+html{scroll-padding-top:82px;scroll-padding-bottom:90px}
+.brand{font-size:26px;display:inline-flex;align-items:center;min-height:44px}
+.topacts{gap:24px}
+.topord,.links a,.site a{padding-block:9px}
+.where:hover,.topord:hover,.nap a:hover,.site a:hover{text-decoration:underline;text-underline-offset:4px}
+#menu{padding:0 0 52px}
+#order{padding-top:0}
+#bake{background:var(--soft)}
+#bake .bake{border-color:var(--accent)}
+#bake li::before{background:var(--soft)}
+.tag{padding-block:36px}
+.tag a:focus-visible{outline-color:var(--paper)}
+#faq{background:var(--card)}
+details{padding:0}
+summary{padding:20px 0;align-items:center}
+details p{margin:0 0 20px}
+footer.site{background:var(--soft);color:var(--ink);font-size:15px}
+footer.site .w{gap:12px}
+.site nav{display:flex;flex-wrap:wrap;gap:0 22px}
+.site a{font-weight:600;text-decoration:none;color:var(--accent)}
+.site .brand{color:var(--ink)}
+@media(min-width:760px){
+ html{scroll-padding-bottom:12px}
+ section{padding:72px 0}
+ .mg{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+ .mg .lead{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:baseline}
+ .mg .lead h3{margin:0}
+ .dish{gap:10px}
+ .bake{margin-top:36px}
+ #faq .w{display:grid;grid-template-columns:1fr 2fr;gap:0 36px;align-items:start}
+ #faq h2{grid-row:span 4;margin-top:14px}
+ footer.site .w{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+}
+@media(max-width:759px){
+ section{padding:50px 0}
+ .hero{padding-bottom:44px}
+ .mg{gap:22px}
+ .mg .lead{padding:20px}
+ .dish{font-size:15px}
+ .svc li{column-gap:10px}
+ .svc .pr{font-size:19px}
+ .bake li{grid-template-columns:82px minmax(0,1fr)}
+ .bake time{font-size:19px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="w">
+  <a class="brand" href="#">Crumb</a>
+  <span class="topacts"><a class="topord" href="#order">Order ahead</a><a class="toptel" href="tel:+15555550123"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span class="n">(555) 555-0123</span><span class="l">Call</span></a></span>
+</div></header>
+<main>
+<div class="hero"><div class="w">
+  <figure class="pic"><img src="img/hero.svg" alt="A round sourdough loaf, a baguette and a croissant on the counter at Crumb" width="1600" height="1000" fetchpriority="high">
+    <figcaption class="tray"><b>First tray out at 7 am</b><span>Country sourdough, seeded rye and butter croissants</span></figcaption></figure>
+  <div class="txt">
+  <div class="lead">
+  <p class="kicker">Neighbourhood bakery in Fernvale</p>
+  <h1>Bread worth getting up&nbsp;for</h1>
+  <p class="sub">Sourdough, butter croissants and seasonal cakes, baked in small batches every morning on Juniper Row.</p>
+  <div class="acts" id="hero-acts">
+    <a class="b p" href="#order">Order ahead</a><a class="b s" href="tel:+15555550123"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Call</a>
+    <a class="b s" href="#visit"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Directions</a>
+  </div>
+  </div>
+  </div>
+  <dl class="facts">
+    <div><dt>Today</dt><dd><span class="status" data-status><i></i><span>Open Tuesday to Sunday</span></span></dd></div>
+    <div><dt>Find us</dt><dd><a class="where" href="#visit"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>128 Juniper Row, Fernvale</a></dd></div>
+    <div class="extra"><dt>Baked here</dt><dd>Naturally leavened, vegan loaves daily, cakes to order</dd></div>
+  </dl>
+</div></div>
+
+<section id="menu"><div class="w">
+  <h2>On the counter</h2>
+  <div class="mg"><div class="lead"><h3>Every morning</h3><ul class="dish"><li>Country sourdough</li><li>Seeded rye</li><li>Butter croissant</li><li>Pain au chocolat</li><li>Cardamom knot</li><li>Morning bun</li><li>Olive fougasse</li><li>Fruit galette</li></ul></div><div><h3>Coffee and tea</h3><p>Espresso, flat white, filter coffee, chai, hot chocolate and loose-leaf teas.</p></div><div><h3>Weekend specials</h3><p>Cinnamon rolls on Saturday, a big brioche loaf on Sunday. Gone by noon, most weeks.</p></div><div><h3>Cakes to order</h3><p>Birthday, celebration and wedding cakes. Tell us three days ahead and we will bake it fresh.</p></div></div>
+</div></section>
+
+<section id="order"><div class="w">
+  <h2>Today's prices</h2>
+  <p class="note">Order by 6 pm the day before and we will hold it at the counter for you.</p>
+  <ul class="svc">
+    <li><span class="ic"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V8"/><path d="M12 8c-3-1-4-4-4-6 3 0 4 3 4 6zM12 8c3-1 4-4 4-6-3 0-4 3-4 6z"/><path d="M12 14c-3-1-5-3-5-6 3 0 5 3 5 6zM12 14c3-1 5-3 5-6-3 0-5 3-5 6z"/></svg></span><b>Country sourdough</b><span class="pr">$9</span><p>Two-day ferment, dark crust, open crumb.</p></li>
+    <li><span class="ic"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V8"/><path d="M12 8c-3-1-4-4-4-6 3 0 4 3 4 6zM12 8c3-1 4-4 4-6-3 0-4 3-4 6z"/><path d="M12 14c-3-1-5-3-5-6 3 0 5 3 5 6zM12 14c3-1 5-3 5-6-3 0-5 3-5 6z"/></svg></span><b>Seeded rye</b><span class="pr">$10</span><p>Sunflower, flax and pumpkin seeds. Keeps for days.</p></li>
+    <li><span class="ic"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V8"/><path d="M12 8c-3-1-4-4-4-6 3 0 4 3 4 6zM12 8c3-1 4-4 4-6-3 0-4 3-4 6z"/><path d="M12 14c-3-1-5-3-5-6 3 0 5 3 5 6zM12 14c3-1 5-3 5-6-3 0-5 3-5 6z"/></svg></span><b>Butter croissant</b><span class="pr">$4.50</span><p>Laminated over three days with cultured butter.</p></li>
+    <li><span class="ic"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V8"/><path d="M12 8c-3-1-4-4-4-6 3 0 4 3 4 6zM12 8c3-1 4-4 4-6-3 0-4 3-4 6z"/><path d="M12 14c-3-1-5-3-5-6 3 0 5 3 5 6zM12 14c3-1 5-3 5-6-3 0-5 3-5 6z"/></svg></span><b>Cardamom knot</b><span class="pr">$5</span><p>Soft dough, cardamom sugar, a little orange.</p></li>
+    <li><span class="ic"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V8"/><path d="M12 8c-3-1-4-4-4-6 3 0 4 3 4 6zM12 8c3-1 4-4 4-6-3 0-4 3-4 6z"/><path d="M12 14c-3-1-5-3-5-6 3 0 5 3 5 6zM12 14c3-1 5-3 5-6-3 0-5 3-5 6z"/></svg></span><b>Box of six pastries</b><span class="pr">$24</span><p>Baker's choice from the morning tray.</p></li>
+    <li><span class="ic"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V8"/><path d="M12 8c-3-1-4-4-4-6 3 0 4 3 4 6zM12 8c3-1 4-4 4-6-3 0-4 3-4 6z"/><path d="M12 14c-3-1-5-3-5-6 3 0 5 3 5 6zM12 14c3-1 5-3 5-6-3 0-5 3-5 6z"/></svg></span><b>Celebration cake</b><span class="pr">from $45</span><p>Serves 8 to 10. Three days' notice, please.</p></li>
+  </ul>
+  <p class="links"><a href="tel:+15555550123">Call to order</a><a href="#faq">Allergens and questions</a></p>
+</div></section>
+
+<section id="bake"><div class="w">
+  <h2>Today's bake</h2>
+  <p class="note">Tuesday to Friday. On weekends everything is an hour later. Come early for croissants: they rarely last past ten.</p>
+  <ol class="bake">
+    <li><time>7:00 am</time><b>Country sourdough, seeded rye, butter croissants</b><p>The first bake, ready when the doors open.</p></li>
+    <li><time>8:00 am</time><b>Pain au chocolat and morning buns</b><p>Still warm for the school run.</p></li>
+    <li><time>9:30 am</time><b>Cardamom knots</b><p>Plus a second tray of croissants.</p></li>
+    <li><time>11:00 am</time><b>Fruit galettes and olive fougasse</b><p>Fruit changes with the market.</p></li>
+    <li><time>1:00 pm</time><b>Last sourdough of the day</b><p>Order ahead and we will save you one.</p></li>
+  </ol>
+</div></section>
+
+<section class="about"><div class="w">
+  <div class="ph"><img src="img/about.svg" alt="The deck oven at Crumb with loaves baking" width="800" height="1000" loading="lazy"></div>
+  <div><h2>A small bakery on Juniper Row</h2><p>Crumb started with one oven and a sourdough starter. We still mix every dough by hand, give it time to ferment, and bake it the same morning you buy it.</p><p>We use local flour where we can, cultured butter in every croissant, and fruit from the market for the galettes. What doesn't sell goes to the community fridge on Millbrook Avenue.</p></div>
+</div></section>
+
+<div class="tag"><div class="w"><p>Cakes for birthdays, weddings and Tuesdays. Three days' notice.</p><a class="b" href="tel:+15555550123">Ask about a cake</a></div></div>
+
+<section class="visit" id="visit"><div class="w">
+  <figure class="map" id="map"><img src="img/map.svg" alt="Street map around 128 Juniper Row, Fernvale" width="720" height="520" loading="lazy"><span class="pin"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><span class="maptag"><b>Crumb</b>128 Juniper Row, Fernvale</span></figure>
+  <div>
+    <h2>Hours and directions</h2>
+    <p class="status" data-status hidden><i></i><span></span></p><table aria-label="Opening hours"><tr data-days="0"><th>Monday</th><td>Closed</td></tr><tr data-days="1,2,3,4"><th>Tuesday to Friday</th><td>7 am to 3 pm</td></tr><tr data-days="5,6"><th>Saturday and Sunday</th><td>8 am to 2 pm</td></tr></table>
+    <address class="nap">
+      <a href="#map"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>128 Juniper Row<br>Fernvale</span></a>
+      <a href="tel:+15555550123"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span>(555) 555-0123</span></a>
+    </address>
+    <p class="area">Street parking on Juniper Row. Bike rack out front.</p>
+    <div class="acts"><a class="b p" href="#order">Order ahead</a><a class="b s" href="tel:+15555550123"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Call</a></div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="w">
+  <h2>Good to know</h2>
+  <details><summary>Do you have gluten-free bread?</summary><p>Not yet. Our kitchen uses wheat flour all day, so we can't promise anything is free of gluten.</p></details>
+  <details><summary>Which items are vegan?</summary><p>All of our sourdough and rye loaves are vegan. Pastries contain butter, eggs or milk.</p></details>
+  <details><summary>How far ahead do I order a cake?</summary><p>Three days for most cakes, two weeks for weddings. Call us and we will talk it through.</p></details>
+  <details><summary>Do you deliver?</summary><p>We don't deliver, but we will hold your order at the counter until closing.</p></details>
+</div></section>
+</main>
+<footer class="site"><div class="w">
+  <a class="brand" href="#" aria-label="Crumb, back to top">Crumb</a>
+  <span>128 Juniper Row, Fernvale · <a href="tel:+15555550123">(555) 555-0123</a></span>
+  <nav aria-label="Footer"><a href="#menu">Menu</a><a href="#bake">Bake times</a><a href="#visit">Hours</a><a href="#faq">FAQ</a></nav>
+</div></footer>
+<nav class="bar off" aria-label="Quick actions">
+  <a class="b p" href="#order">Order ahead</a><a class="b s" href="tel:+15555550123"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Call</a>
+</nav>
+<script>(()=>{const a=document.getElementById('hero-acts'),b=document.querySelector('.bar');if(a&&b&&'IntersectionObserver'in window)new IntersectionObserver(([e])=>b.classList.toggle('off',e.isIntersecting||e.boundingClientRect.top>0)).observe(a);else if(b)b.classList.remove('off')})()</script>
+<script>/* Opening hours: [day, opens, closes], day 0 = Monday ... 6 = Sunday. Keep in step with the hours table above. */
+(()=>{const TZ='America/New_York',H=[[1,"07:00","15:00"],[2,"07:00","15:00"],[3,"07:00","15:00"],[4,"07:00","15:00"],[5,"08:00","14:00"],[6,"08:00","14:00"]],N=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+const d=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(p.weekday),t=p.hour+':'+p.minute,f=s=>{let[h,m]=s.split(':').map(Number);if(h==23&&m==59)return'midnight';return(h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' am':' pm')};
+const now=H.find(h=>h[0]==d&&h[1]<=t&&t<h[2]);let msg;
+if(now)msg='Open now, until '+f(now[2]);else{for(let i=0;i<8&&!msg;i++){const dd=(d+i)%7,n=H.filter(h=>h[0]==dd&&(i||h[1]>t)).sort((a,b)=>a[1]<b[1]?-1:1)[0];if(n)msg='Closed now, opens '+(i==0?'today':i==1?'tomorrow':N[(dd+1)%7])+' at '+f(n[1])}}
+document.querySelectorAll('[data-status]').forEach(e=>{e.hidden=!msg;e.classList.toggle('open',!!now);e.querySelector('span').textContent=msg||''});
+document.querySelectorAll('tr[data-days]').forEach(r=>r.classList.toggle('today',r.dataset.days.split(',').includes(String(d))))})()</script>
+</body>
+</html>

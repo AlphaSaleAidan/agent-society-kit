@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Agent Society</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink: #2e2216; --card: #f4ead2; --edge: #8a6a44; --gold: #c99a3a; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #d6cba8; font-family: Georgia, 'Times New Roman', serif; color: var(--ink); }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .paper { background: var(--card); border: 1px solid var(--edge); border-radius: 3px; box-shadow: 0 1px 0 #fffaf0 inset, 2px 3px 0 rgba(90,55,25,.22), 4px 7px 14px rgba(90,55,25,.18); }
+  #labels { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+  #bar, #title, #toast, #fps { z-index: 6; }
+  .lab { position: absolute; left: 0; top: 0; transition: opacity .2s; font-size: 12px; line-height: 1; padding: 4px 7px 5px; white-space: nowrap; letter-spacing: .02em; border-top: 3px solid var(--c); }
+  .lab small { display: block; font-size: 10px; opacity: .7; margin-top: 2px; }
+  #bar { position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; display: flex; gap: 6px; padding: 6px; align-items: center; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 24px); }
+  #bar button, #bar select { font: inherit; font-size: 14px; color: var(--ink); background: #fbf4e2; border: 1px solid var(--edge); border-radius: 3px; padding: 8px 11px; min-height: 40px; cursor: pointer; }
+  #bar button[aria-pressed="true"] { background: #2e2216; color: #f7ecd2; }
+  #bar .go { background: var(--gold); color: #2a1a08; font-weight: bold; }
+  #bar svg { width: 16px; height: 16px; vertical-align: -3px; margin-right: 5px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .heavenOnly { display: none; }
+  body.heaven .heavenOnly { display: inline-flex; align-items: center; }
+  #title { position: fixed; left: 12px; top: max(12px, env(safe-area-inset-top)); padding: 8px 12px; max-width: min(340px, calc(100vw - 24px)); }
+  #title h1 { font-size: 17px; margin: 0 0 2px; font-weight: bold; }
+  #title p { margin: 0; font-size: 12px; opacity: .8; }
+  #toast { position: fixed; left: 50%; top: 70px; transform: translateX(-50%); padding: 8px 14px; font-size: 13px; opacity: 0; transition: opacity .25s; pointer-events: none; }
+  #toast.on { opacity: 1; }
+  #fps { position: fixed; right: 10px; top: 10px; font: 11px monospace; padding: 3px 6px; display: none; }
+  #talk { position: fixed; left: 12px; bottom: 84px; width: min(380px, calc(100vw - 24px)); padding: 10px 12px; z-index: 6; display: none; }
+  body.heaven #talk { display: block; }
+  #joy { display: none; position: fixed; left: 12px; bottom: 12px; width: 96px; height: 96px; border-radius: 50%; z-index: 6; touch-action: none;
+    background: rgba(255,255,255,0.35); border: 1.5px solid rgba(150,165,190,0.6); }
+  #joy i { position: absolute; left: 26px; top: 26px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.9); border: 1.5px solid rgba(150,165,190,0.8); }
+  @media (pointer: coarse) { body.heaven:not(.meet) #joy { display: block; } }
+  #talk h2 { font-size: 13px; margin: 0 0 6px; letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
+  #talk .log { max-height: 30vh; overflow-y: auto; font-size: 13px; line-height: 1.4; }
+  #talk .log p { margin: 0 0 8px; }
+  #talk .log .him { padding: 7px 9px; background: #fbfcff; border: 1px solid #c9d2df; border-radius: 3px 12px 12px 12px; }
+  #talk .log .him b { font-size: 11px; opacity: .7; font-weight: normal; display: block; }
+  #talk .log .you { text-align: right; opacity: .75; }
+  #talk form { display: flex; gap: 6px; margin-top: 6px; }
+  #talk input { flex: 1; font: inherit; font-size: 14px; padding: 8px; border: 1px solid var(--edge); border-radius: 3px; background: #fffdf6; min-width: 0; }
+  #talk button { font: inherit; font-size: 14px; padding: 8px 12px; border: 1px solid var(--edge); border-radius: 3px; background: #2e2216; color: #f7ecd2; cursor: pointer; }
+  #moves { position: fixed; right: 12px; top: max(12px, env(safe-area-inset-top)); width: 176px; padding: 8px; z-index: 6; display: none; flex-wrap: wrap; gap: 5px; }
+  body.meet #moves { display: flex; }
+  body.meet .buildOnly { display: none !important; }
+  body.heaven .buildOnly, body.heaven #meetbtn { display: none !important; }
+  body.heaven #title { display: none; }                                   /* heaven: no town status panel */
+  @media (max-width: 600px) { body.heaven #talk { top: 12px; bottom: auto; } }   /* phone: his chat moves to the top, the town shows below him */   /* lead 12-02: in heaven only Descend and his chat */
+  #moves h2 { width: 100%; font-size: 12px; margin: 0 0 2px; letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
+  #moves button { flex: 1 1 74px; font: inherit; font-size: 13px; padding: 7px 6px; min-height: 36px; border: 1px solid var(--edge); border-radius: 3px; background: #fbf4e2; color: var(--ink); cursor: pointer; }
+  #moves button.go { background: var(--gold); font-weight: bold; }
+  @media (max-width: 600px) { #moves { top: auto; right: 8px; left: 8px; width: auto; bottom: 196px; } #moves button { flex: 1 1 22%; font-size: 12px; min-height: 34px; padding: 5px 4px; } body.meet #title { display: none; } #talk { bottom: 150px; padding: 6px 10px; } #talk .log, #talk form { display: none; } #talk.open .log, #talk.open form { display: flex; } #talk.open .log { display: block; max-height: 26vh; } #talk h2 { margin: 0; cursor: pointer; } #talk h2::after { content: ' · tap to speak'; text-transform: none; } #talk.open h2::after { content: ' · tap to close'; } .lab { font-size: 10px; padding: 3px 5px 4px; } .lab small { display: none; } #bar button, #bar select { font-size: 13px; padding: 7px 9px; } #title h1 { font-size: 15px; } }
+  /* UPDATE 31: in heaven no panel covers him: his words float by his head and fade; a small speak pill opens an input at the bottom edge only while typing */
+  body.heaven #talk { display: none !important; }
+  #say { position: fixed; z-index: 5; max-width: min(340px, 80vw); transform: translate(-50%, -100%); text-align: center; font-size: 15px; line-height: 1.45; color: #3a3550; text-shadow: 0 0 6px #fff, 0 0 14px #fff; pointer-events: none; opacity: 0; transition: opacity .6s ease; display: none; }
+  body.heaven #say { display: block; } #say.on { opacity: 1; } #say small { display: block; font-size: 11px; opacity: .6; letter-spacing: .04em; }
+  #speak { position: fixed; right: 12px; bottom: 12px; z-index: 6; display: none; font: inherit; font-size: 13px; padding: 7px 12px; border: 1px solid rgba(80,80,110,.25); border-radius: 18px; background: rgba(255,255,255,.55); color: #3a3550; cursor: pointer; backdrop-filter: blur(4px); }
+  body.heaven:not(.typing) #speak { display: block; }
+  #speakform { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(520px, calc(100vw - 20px)); z-index: 7; display: none; gap: 6px; }
+  body.heaven.typing #speakform { display: flex; } body.heaven.typing #bar { visibility: hidden; }
+  #speakform input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 9px 12px; border: 1px solid rgba(80,80,110,.3); border-radius: 18px; background: rgba(255,255,255,.85); color: #2e2a40; }
+  #speakform button { font: inherit; font-size: 14px; padding: 8px 14px; border: 0; border-radius: 18px; background: #3a3550; color: #fff; cursor: pointer; }
+  #recenter { position: fixed; right: 12px; bottom: 12px; z-index: 6; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--edge); background: #fffaf0; color: #2e2216; display: grid; place-items: center; cursor: pointer; padding: 0; }
+  #recenter svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; } body.heaven #recenter { display: none; }
+  canvas { touch-action: none; }
+  /* UPDATE 36/37 (phone): Descend sits in its own row above the chat row; the input rides above the keyboard (visualViewport, scene.js) */
+  body.heaven #bar { top: calc(12px + env(safe-area-inset-top)); right: 12px; left: auto; bottom: auto; transform: none; }   /* lead 12-04: Descend sits top right in heaven, off his body */
+  body.heaven #speak { right: 12px; left: auto; transform: none; bottom: calc(12px + env(safe-area-inset-bottom)); min-height: 44px; padding: 0 18px; font-size: 15px; }   /* bottom right corner, off his body */
+  #speakform { bottom: calc(10px + env(safe-area-inset-bottom)); } #speakform input, #speakform button, body.heaven #bar button { min-height: 44px; }
+  body.heaven.typing #joy { display: none !important; }
+  /* the god's tools and his chat show only when this server enables them (config.json: god / chat) */
+  body:not(.god) .buildOnly, body:not(.chat) #speak, body:not(.chat) #speakform, body:not(.chat) #talk, body.heaven #flowbtn { display: none !important; }
+  #bar a { font: inherit; font-size: 14px; color: var(--ink); background: #fbf4e2; border: 1px solid var(--edge); border-radius: 3px; padding: 8px 11px; min-height: 40px; box-sizing: border-box; display: inline-flex; align-items: center; text-decoration: none; }
+  #logo { height: 22px; width: auto; vertical-align: -5px; margin-right: 7px; }
+  /* the owner's orders, folded from the ledger (kit) */
+  #orders { margin-top: 6px; font-size: 12px; } #orders summary { cursor: pointer; font-weight: bold; }
+  #orders ol { list-style: none; margin: 6px 0 0; padding: 0; max-height: 34vh; overflow-y: auto; }
+  #orders li { display: flex; gap: 6px; align-items: baseline; padding: 3px 0; border-top: 1px dashed rgba(0,0,0,.15); }
+  #orders .st { flex: none; font: 11px/1.4 ui-monospace, monospace; padding: 0 5px; border-radius: 3px; background: rgba(0,0,0,.08); }
+  #orders .st.verified { background: #cfe3c4; } #orders .st.grade-failed, #orders .st.blocked { background: #f0c9bd; } #orders .st.building { background: #f3e0b0; }
+  #orders .ask { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 30ch; }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js", "papercraft/": "./papercraft/" } }</script>
+<style>#poster { position: fixed; inset: 0; z-index: 1; background: #d9d0b0 center / contain no-repeat; transition: opacity .8s ease; pointer-events: none; } #poster.gone { opacity: 0; }</style>
+</head>
+<body>
+<div id="poster"></div>
+<div id="labels"></div>
+<div id="joy" aria-label="Walk"><i></i></div>
+<div id="title" class="paper"><h1><img id="logo" alt="" hidden><span id="name">The Agent Society</span></h1><p id="src">loading the town...</p><details id="orders" hidden><summary>Orders</summary><ol></ol></details></div>
+<div id="toast" class="paper"></div>
+<div id="fps" class="paper"></div>
+<button id="recenter" type="button" aria-label="Recenter the town"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+<div id="say" aria-live="polite"></div>
+<button id="speak" type="button" aria-label="Speak to Hitogami">Speak to him</button>
+<form id="speakform"><input id="speakin" maxlength="600" placeholder="Say something to him..." aria-label="Your words to Hitogami" autocomplete="off"><button>Speak</button></form>
+<section id="talk" class="paper" aria-label="Speak with Hitogami"><h2>Hitogami</h2><div class="log" id="talklog" aria-live="polite"></div>
+  <form id="talkform"><input id="talkin" maxlength="600" placeholder="Ask him something..." aria-label="Your words to Hitogami" autocomplete="off"><button>Speak</button></form></section>
+<div id="moves" class="paper" aria-label="Hitogami's mannerisms"><h2>His ways</h2>
+  <button data-move="float">Float</button><button data-move="lounge">Lounge</button><button data-move="welcome">Welcome</button><button data-move="wave">Wave</button>
+  <button data-move="beckon">Beckon</button><button data-move="tilt">Head tilt</button><button data-move="smug">Smug</button><button data-move="point">Point down</button>
+  <button data-move="idle" class="go">Idle loop</button></div>
+<div id="bar" class="paper">
+  <button id="ascend" class="go"><svg viewBox="0 0 24 24"><path d="M6 15a4 4 0 0 1 .5-8 5 5 0 0 1 9.5 1 3.5 3.5 0 0 1 1 7z"/><path d="M12 22v-6m-3 3 3-3 3 3"/></svg><span>Ascend to heaven</span></button>
+  <a id="flowbtn" href="./flow/"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="4" width="6" height="5" rx="1"/><rect x="9" y="15" width="6" height="5" rx="1"/><path d="M6 9v3h12V9M12 12v3"/></svg>Flow map</a>
+  <button class="heavenOnly" id="meetbtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M6 21v-5a6 6 0 0 1 12 0v5"/></svg><span>Meet Hitogami</span></button>
+  <span class="heavenOnly buildOnly"><select id="guild" aria-label="Guild"></select></span>
+  <button class="heavenOnly buildOnly tool" data-tool="hall" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 20V10l8-6 8 6v10z"/><path d="M10 20v-5h4v5"/></svg>Hall</button>
+  <button class="heavenOnly buildOnly tool" data-tool="seat" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M7 21l2-10h6l2 10z"/></svg>Seat</button>
+  <button class="heavenOnly buildOnly tool" data-tool="move" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3m-3 3 3 3M21 12l-3-3m3 3-3 3"/></svg>Move</button>
+  <button class="heavenOnly buildOnly tool" data-tool="remove" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>Remove</button>
+  <button class="heavenOnly buildOnly" id="save"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg>Save world</button>
+</div>
+<script type="module" src="./scene.js"></script>
+</body>
+</html>

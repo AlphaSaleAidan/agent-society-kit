@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wood-fired pizza in Fernvale | Pepperwood Pizza</title>
+<meta name="description" content="Pepperwood Pizza bakes wood-fired pies, fresh pasta and big salads on Copper Kettle Way in Fernvale. Dine in, take out, or book the back room for a group.">
+<meta property="og:title" content="Wood-fired pizza in Fernvale | Pepperwood Pizza"><meta property="og:description" content="Wood-fired pies, fresh pasta and big salads on Copper Kettle Way."><meta property="og:type" content="website"><meta property="og:image" content="img/pie.svg">
+<meta name="theme-color" content="#1e1712">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23d9994f'/%3E%3Ccircle cx='16' cy='16' r='10.5' fill='%23a8321c'/%3E%3Ccircle cx='13' cy='13' r='2.4' fill='%23f6ecd6'/%3E%3Ccircle cx='19.5' cy='18' r='2.6' fill='%23f6ecd6'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="img/pie.svg" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Restaurant","name":"Pepperwood Pizza","servesCuisine":"Pizza","telephone":"+15555550147","address":{"@type":"PostalAddress","streetAddress":"41 Copper Kettle Way","addressLocality":"Fernvale"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday","Sunday"],"opens":"16:00","closes":"21:30"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Friday","Saturday"],"opens":"12:00","closes":"23:00"}]}</script>
+
+<style>
+/* Brand colours: change these first. */
+:root{
+  --soot:#1e1712;      /* hero, oven band, footer */
+  --kraft:#d8c39a;     /* the printed menu */
+  --tomato:#a8321c;    /* calls to action */
+  --basil:#33472e;     /* hours and directions */
+  --flour:#f4ead6;     /* text on dark */
+  --ink:#2a1d14;       /* text on kraft */
+  --brown:#5b432d;     /* secondary text on kraft */
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:18px/1.6 'Newsreader',Georgia,serif;color:var(--ink);background:var(--soot);-webkit-font-smoothing:antialiased;overflow-x:clip;padding-bottom:78px}
+a{color:inherit}
+img{max-width:100%;height:auto;display:block}
+.w{max-width:1180px;margin:0 auto;padding:0 22px}
+.disp{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:800;line-height:.92;letter-spacing:-.005em}
+h2{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:800;line-height:.95;font-size:clamp(44px,8vw,76px);letter-spacing:-.005em}
+:focus-visible{outline:3px solid #f0b54f;outline-offset:3px}
+.ic{width:18px;height:18px;flex:none}
+
+/* Buttons: square-cut, heavy */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 24px 14px;border-radius:3px;font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:800;font-size:21px;letter-spacing:.01em;line-height:1;text-decoration:none;transition:transform .15s var(--ease),background-color .2s}
+.btn:active{transform:translateY(1px)}
+.btn.fire{background:var(--tomato);color:var(--flour)}
+.btn.fire:hover{background:#8f2915}
+.btn.flour{background:var(--flour);color:var(--soot)}
+.btn.flour:hover{background:#fff}
+.txtlink{font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;color:var(--flour);background:
+  radial-gradient(60% 70% at 72% 52%,#4a2a18 0%,rgba(74,42,24,0) 70%),
+  var(--grain),var(--soot);background-blend-mode:normal,soft-light,normal;overflow:hidden;isolation:isolate}
+.nav{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:72px}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:22px;letter-spacing:.01em}
+.mark svg{width:28px;height:28px;color:#e2a35a}
+.navr{display:flex;align-items:center;gap:26px;font-size:16.5px}
+.navr a{text-decoration:none}
+.navr .lk{display:none}
+.navr .ph{display:flex;align-items:center;gap:8px;font-weight:600;border-bottom:1.5px solid rgba(244,234,214,.5);padding-bottom:2px}
+.navr .ph .n{display:none}
+.navr a:hover{color:#fff}
+.hgrid{position:relative;z-index:2;padding:8px 0 64px}
+.name{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;text-transform:uppercase;font-size:clamp(60px,18.6vw,230px);line-height:.8;letter-spacing:-.01em;position:relative;z-index:2;text-shadow:0 4px 30px rgba(20,10,4,.55)}
+.name span{display:block}
+.name span+span{color:#e9a95c}
+.pie{position:relative;z-index:1;width:128%;max-width:none;margin:-16% -14% -6% -14%;pointer-events:none}
+.lede{font-size:21px;line-height:1.45;max-width:30ch;font-style:italic;color:#eadfca}
+.status{display:flex;align-items:center;gap:10px;margin-top:18px;font-size:17px;min-height:26px}
+.status i{width:10px;height:10px;border-radius:50%;background:#8d7d6a;flex:none}
+.status.open i{background:#7cc36b;box-shadow:0 0 0 4px rgba(124,195,107,.22)}
+.hacts{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:24px}
+.addr{margin-top:14px;font-size:16.5px;color:#cbbda5}
+
+@media (min-width:760px){
+  .navr .lk{display:inline}
+  .navr .ph .n{display:inline}.navr .ph .l{display:none}
+}
+@media (min-width:960px){
+  .hero{min-height:min(100svh,920px);display:flex;flex-direction:column}
+  .hero>.w{width:100%}
+  .hgrid{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 0 80px}
+  .name{font-size:clamp(130px,15.5vw,236px);max-width:9ch}
+  .pie{position:absolute;z-index:1;width:min(64vw,980px);margin:0;right:max(-14vw,-200px);top:50%;translate:0 -50%}
+  .lede,.status,.hacts,.addr{max-width:440px}
+  .lede{margin-top:28px}
+}
+
+/* ---------- Printed menu ---------- */
+.menu{background:var(--grain),var(--kraft);background-blend-mode:soft-light,normal;padding:76px 0 84px}
+.card{border:4px double var(--ink);padding:40px 22px 34px;position:relative}
+.card::before{content:"";position:absolute;inset:7px;border:1px solid rgba(42,29,20,.45);pointer-events:none}
+.mhead{text-align:center;max-width:36em;margin:0 auto 38px}
+.mhead h2{font-size:clamp(56px,11vw,104px)}
+.mhead p{font-style:italic;color:var(--brown);margin-top:12px;font-size:17.5px}
+.cols{display:grid;gap:0}
+.grp h3{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:32px;line-height:1;margin-bottom:6px;display:flex;align-items:baseline;gap:14px}
+.grp h3::after{content:"";flex:1;border-bottom:2px solid var(--tomato);transform:translateY(-6px)}
+.grp>p{font-style:italic;color:var(--brown);font-size:16px;margin-bottom:10px}
+.grp ul{list-style:none;padding:0;margin-bottom:32px}
+.grp li{padding:9px 0}
+.item{display:flex;align-items:baseline;gap:8px}
+.item b{font-weight:600;font-size:19px}
+.item i{flex:1;border-bottom:2px dotted rgba(42,29,20,.55);transform:translateY(-5px);min-width:24px}
+.item s{text-decoration:none;font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:23px;line-height:1}
+.grp li em{display:block;color:var(--brown);font-size:16px;line-height:1.4;max-width:34em}
+.order{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 24px;margin-top:8px;padding-top:28px;border-top:1px solid rgba(42,29,20,.4);text-align:center}
+.order p{font-size:18px}
+@media (min-width:860px){
+  .card{padding:58px 56px 44px}
+  .cols{grid-template-columns:1fr 1fr;gap:0 64px}
+}
+
+/* ---------- Oven band ---------- */
+.oven{color:var(--flour);padding:84px 0;background:var(--grain),var(--soot);background-blend-mode:soft-light,normal}
+.oven .w{display:grid;gap:40px;align-items:center}
+.oven figure{margin:0}
+.oven figure img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:2px}
+.oven figcaption{font-style:italic;font-size:15px;color:#b8a990;margin-top:10px}
+.oven p{font-size:19px;line-height:1.6;max-width:34em;color:#e6dbc6}
+.oven h2{margin-bottom:22px;max-width:12ch}
+.oven p+p{margin-top:16px}
+.oven .room{margin-top:30px;padding:22px 0 0;border-top:1px solid rgba(244,234,214,.25)}
+.oven .room h3{font-family:'Big Shoulders Display',sans-serif;font-weight:800;font-size:30px;line-height:1;margin-bottom:8px}
+.oven .room a{margin-top:18px}
+@media (min-width:860px){.oven .w{grid-template-columns:5fr 6fr;gap:72px}.oven figure{max-width:470px}}
+
+/* ---------- Hours and directions ---------- */
+.visit{background:var(--grain),var(--basil);background-blend-mode:soft-light,normal;color:var(--flour);padding:84px 0}
+.visit .w{display:grid;gap:44px}
+.mapbox{position:relative;align-self:start;border:10px solid #e3d3b2;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.mapbox img{width:100%;aspect-ratio:9/7}
+.pin{position:absolute;left:49.6%;top:43.7%;translate:-50% -100%;color:var(--tomato);filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+.pin svg{width:46px;height:46px;display:block}
+.visit h2{margin-bottom:18px}
+.hours{list-style:none;padding:0;margin-top:18px;border-top:1px solid rgba(244,234,214,.3)}
+.hours li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:13px 0 13px 14px;border-bottom:1px solid rgba(244,234,214,.3);position:relative}
+.hours li span:first-child{font-family:'Big Shoulders Display',sans-serif;font-weight:700;font-size:24px;line-height:1.1}
+.hours li span:last-child{text-align:right;font-size:17.5px;color:#dcd2bd}
+.hours li.today::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;background:#e9a95c}
+.hours li.today span:last-child{color:#fff;font-weight:600}
+.nap{font-style:normal;display:grid;gap:14px;margin-top:30px;font-size:18px}
+.nap a{display:flex;gap:12px;align-items:flex-start;text-decoration:none}
+.nap a:hover span{text-decoration:underline;text-underline-offset:4px}
+.nap svg{margin-top:4px;color:#e9a95c}
+.park{margin-top:16px;color:#cfc6b2;font-style:italic;font-size:16.5px}
+.vacts{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px}
+@media (min-width:860px){.visit .w{grid-template-columns:1.15fr 1fr;gap:72px;align-items:start}}
+
+/* ---------- Footer ---------- */
+footer{background:var(--soot);color:#bfb19a;padding:44px 0 40px;font-size:16px}
+footer .w{display:grid;gap:14px}
+footer .fn{font-family:'Big Shoulders Display',sans-serif;font-weight:900;font-size:40px;line-height:1;color:var(--flour);text-transform:uppercase}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 22px}
+footer nav a{color:var(--flour)}
+@media (min-width:860px){footer .w{grid-template-columns:auto 1fr auto;align-items:end;gap:40px}}
+
+/* ---------- Phone call bar ---------- */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--soot);border-top:1px solid #3a2c22;transition:transform .25s var(--ease),visibility .25s}
+.bar.off{transform:translateY(110%);visibility:hidden}
+.bar .btn{width:100%;padding:16px 18px 15px}
+.bar .num{font-family:'Newsreader',serif;font-weight:400;font-size:17px;letter-spacing:0;opacity:.85}
+@media (min-width:760px){body{padding-bottom:0}.bar{display:none}}
+
+/* One entrance: the pie slides and turns into place, the name settles. */
+@media (prefers-reduced-motion:no-preference){
+  .pie{animation:pie 1.3s var(--ease) both}
+  .name span{animation:up .8s var(--ease) both}
+  .name span+span{animation-delay:.08s}
+  @keyframes pie{from{opacity:0;transform:rotate(-24deg) scale(.94)}to{opacity:1;transform:none}}
+  @keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="w">
+    <nav class="nav" aria-label="Main">
+      <a class="mark" href="#"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="9"/><circle cx="12.5" cy="13" r="1.6"/><circle cx="19" cy="18.5" r="1.8"/><circle cx="18" cy="11.5" r="1"/></svg>Pepperwood</a>
+      <div class="navr">
+        <a class="lk" href="#menu">Menu</a>
+        <a class="lk" href="#visit">Hours and directions</a>
+        <a class="ph" href="tel:+15555550147"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span class="n">(555) 555-0147</span><span class="l">Call</span></a>
+      </div>
+    </nav>
+    <div class="hgrid">
+      <h1 class="name"><span>Pepperwood</span><span>Pizza</span></h1>
+      <img class="pie" src="img/pie.svg" alt="A wood-fired margherita seen from above, with basil and torn mozzarella" width="1200" height="1200" fetchpriority="high">
+      <p class="lede">Two-day dough, an oak fire and ninety seconds in the oven. Eat in on Copper Kettle Way or pick up on your way home.</p>
+      <p class="status" data-status hidden><i></i><span></span></p>
+      <div class="hacts" id="hero-acts">
+        <a class="btn flour" href="tel:+15555550147"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Call to order</a>
+        <a class="txtlink" href="#menu">See the menu</a>
+      </div>
+      <p class="addr">41 Copper Kettle Way, Fernvale</p>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="menu" id="menu" aria-labelledby="menu-h"><div class="w">
+  <div class="card">
+    <div class="mhead">
+      <h2 id="menu-h">The menu</h2>
+      <p>Every pie is twelve inches. Any pie can go on a gluten-free base for $3 more.</p>
+    </div>
+    <div class="cols">
+      <div>
+        <div class="grp">
+          <h3>Red pies</h3>
+          <ul>
+            <li><span class="item"><b>Margherita</b><i></i><s>16</s></span><em>Tomato, fior di latte, basil, olive oil</em></li>
+            <li><span class="item"><b>Marinara</b><i></i><s>13</s></span><em>Tomato, garlic, oregano, no cheese</em></li>
+            <li><span class="item"><b>Spicy salami and honey</b><i></i><s>19</s></span><em>Hot salami, mozzarella, chilli honey</em></li>
+            <li><span class="item"><b>Sausage and broccoli rabe</b><i></i><s>19</s></span><em>Fennel sausage, bitter greens, pecorino</em></li>
+          </ul>
+        </div>
+        <div class="grp">
+          <h3>White pies</h3>
+          <ul>
+            <li><span class="item"><b>Mushroom and thyme</b><i></i><s>18</s></span><em>Roasted mushrooms, fontina, thyme, garlic oil</em></li>
+            <li><span class="item"><b>Four cheese</b><i></i><s>18</s></span><em>Mozzarella, gorgonzola, fontina, parmesan</em></li>
+            <li><span class="item"><b>Potato and rosemary</b><i></i><s>17</s></span><em>Thin-sliced potato, rosemary, sea salt</em></li>
+          </ul>
+        </div>
+        <div class="grp">
+          <h3>Something sweet</h3>
+          <ul>
+            <li><span class="item"><b>Olive oil soft-serve</b><i></i><s>7</s></span><em>With flaky salt</em></li>
+            <li><span class="item"><b>Tiramisu</b><i></i><s>9</s></span></li>
+            <li><span class="item"><b>Nutella calzone for the table</b><i></i><s>14</s></span></li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="grp">
+          <h3>Starters</h3>
+          <ul>
+            <li><span class="item"><b>Garlic knots</b><i></i><s>7</s></span><em>Six, with marinara for dipping</em></li>
+            <li><span class="item"><b>Burrata and grilled bread</b><i></i><s>14</s></span><em>Olive oil, black pepper, lemon</em></li>
+            <li><span class="item"><b>Crispy cauliflower</b><i></i><s>11</s></span><em>Capers, parsley, garlic aioli</em></li>
+            <li><span class="item"><b>Meatballs in sugo</b><i></i><s>12</s></span><em>Three, with ricotta and bread</em></li>
+          </ul>
+        </div>
+        <div class="grp">
+          <h3>Salads</h3>
+          <ul>
+            <li><span class="item"><b>Little gem Caesar</b><i></i><s>12</s></span><em>Anchovy dressing, breadcrumbs, parmesan</em></li>
+            <li><span class="item"><b>Chopped house salad</b><i></i><s>11</s></span><em>Salami, provolone, chickpeas, oregano vinaigrette</em></li>
+            <li><span class="item"><b>Roasted beet and goat cheese</b><i></i><s>12</s></span><em>Walnuts, orange, mint</em></li>
+          </ul>
+        </div>
+        <div class="grp">
+          <h3>Pasta</h3>
+          <ul>
+            <li><span class="item"><b>Rigatoni alla vodka</b><i></i><s>18</s></span><em>Tomato, cream, chilli, parmesan</em></li>
+            <li><span class="item"><b>Cacio e pepe</b><i></i><s>17</s></span><em>Pecorino and a lot of black pepper</em></li>
+            <li><span class="item"><b>Baked ziti</b><i></i><s>17</s></span><em>Ricotta, mozzarella, sugo, from the oven</em></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="order">
+      <p>Pickup orders are ready in about 20 minutes.</p>
+      <a class="btn fire" href="tel:+15555550147"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Call (555) 555-0147</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="oven" aria-labelledby="oven-h"><div class="w">
+  <figure>
+    <img src="img/oven.svg" alt="The brick oven with an oak fire burning and a pie on the floor" width="900" height="1200" loading="lazy">
+    <figcaption>The oven runs at about 450 °C on split oak.</figcaption>
+  </figure>
+  <div>
+    <h2 id="oven-h">One fire, a short menu</h2>
+    <p>Our dough rests for two days before it is stretched by hand. Each pie spends about ninety seconds next to the flame, long enough to blister the crust and keep the middle soft.</p>
+    <p>We keep the menu short so we can make every item properly, and the tomatoes, greens and cheese come from the market three streets away.</p>
+    <div class="room">
+      <h3>The back room seats 24</h3>
+      <p>Birthdays, team dinners and after-game pizza. Call and we will plan a set menu for your group.</p>
+      <a class="btn flour" href="tel:+15555550147">Book the back room</a>
+    </div>
+  </div>
+</div></section>
+
+<section class="visit" id="visit" aria-labelledby="visit-h"><div class="w">
+  <div class="mapbox">
+    <img src="img/map.svg" alt="Street map showing 41 Copper Kettle Way, between Lantern Avenue and Mill Lane, Fernvale" width="900" height="700" loading="lazy">
+    <span class="pin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s-7.5-6.6-7.5-12.2a7.5 7.5 0 0 1 15 0C19.5 15.4 12 22 12 22z" fill="currentColor" stroke="#f4ead6" stroke-width="1.4"/><circle cx="12" cy="9.8" r="2.6" fill="#f4ead6"/></svg></span>
+  </div>
+  <div>
+    <h2 id="visit-h">Hours and directions</h2>
+    <p class="status" data-status hidden><i></i><span></span></p>
+    <ul class="hours" aria-label="Opening hours">
+      <li data-days="0"><span>Monday</span><span>Closed</span></li>
+      <li data-days="1,2,3"><span>Tuesday to Thursday</span><span>4 pm to 9:30 pm</span></li>
+      <li data-days="4,5"><span>Friday and Saturday</span><span>12 pm to 11 pm</span></li>
+      <li data-days="6"><span>Sunday</span><span>4 pm to 9:30 pm</span></li>
+    </ul>
+    <address class="nap">
+      <a href="#visit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>41 Copper Kettle Way, Fernvale<br>Corner of Lantern Avenue</span></a>
+      <a href="tel:+15555550147"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span>(555) 555-0147</span></a>
+    </address>
+    <p class="park">Free parking behind the building, entrance on Birch Street.</p>
+    <div class="vacts"><a class="btn flour" href="tel:+15555550147">Call to order</a></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="w">
+  <span class="fn">Pepperwood</span>
+  <span>41 Copper Kettle Way, Fernvale<br><a href="tel:+15555550147">(555) 555-0147</a></span>
+  <nav aria-label="Social"><a href="#">Instagram</a><a href="#">Facebook</a></nav>
+</div></footer>
+
+<div class="bar off" id="callbar">
+  <a class="btn fire" href="tel:+15555550147"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>Call to order <span class="num">(555) 555-0147</span></a>
+</div>
+
+<script>/* Show the phone call bar once the hero buttons scroll out of view. */
+(()=>{const a=document.getElementById('hero-acts'),b=document.getElementById('callbar');if(a&&b&&'IntersectionObserver'in window)new IntersectionObserver(([e])=>b.classList.toggle('off',e.isIntersecting||e.boundingClientRect.top>0)).observe(a);else if(b)b.classList.remove('off')})()</script>
+<script>/* Opening hours: [day, opens, closes], day 0 = Monday ... 6 = Sunday. Keep in step with the hours list above. */
+(()=>{const TZ='America/Chicago',H=[[1,"16:00","21:30"],[2,"16:00","21:30"],[3,"16:00","21:30"],[4,"12:00","23:00"],[5,"12:00","23:00"],[6,"16:00","21:30"]],N=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+const d=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(p.weekday),t=p.hour+':'+p.minute,f=s=>{let[h,m]=s.split(':').map(Number);if(h==23&&m==59)return'midnight';return(h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' am':' pm')};
+const now=H.find(h=>h[0]==d&&h[1]<=t&&t<h[2]);let msg;
+if(now)msg='Open now, until '+f(now[2]);else{for(let i=0;i<8&&!msg;i++){const dd=(d+i)%7,n=H.filter(h=>h[0]==dd&&(i||h[1]>t)).sort((a,b)=>a[1]<b[1]?-1:1)[0];if(n)msg='Closed now, opens '+(i==0?'today':i==1?'tomorrow':N[(dd+1)%7])+' at '+f(n[1])}}
+document.querySelectorAll('[data-status]').forEach(e=>{e.hidden=!msg;e.classList.toggle('open',!!now);e.querySelector('span').textContent=msg||''});
+document.querySelectorAll('[data-days]').forEach(r=>r.classList.toggle('today',r.dataset.days.split(',').includes(String(d))))})()</script>
+</body>
+</html>

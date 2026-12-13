@@ -1,0 +1,179 @@
+{
+ "version": 1,
+ "guilds": {
+  "leader": {
+   "label": "Leader's Hall",
+   "color": "#c99a3a"
+  },
+  "website": {
+   "label": "Website Guild",
+   "color": "#c4643f"
+  },
+  "tools": {
+   "label": "Tools Guild",
+   "color": "#557a99"
+  },
+  "social": {
+   "label": "Social Guild",
+   "color": "#c9708a"
+  },
+  "crafts": {
+   "label": "Craft Guilds",
+   "color": "#86598a"
+  },
+  "ops": {
+   "label": "Repair Workshop",
+   "color": "#4c8769"
+  },
+  "grader": {
+   "label": "Grader Guild",
+   "color": "#b44a3e"
+  },
+  "sheriff": {
+   "label": "Sheriff's Court",
+   "color": "#3f4e6c"
+  },
+  "studio": {
+   "label": "Studio Guild",
+   "color": "#2f7f86"
+  }
+ },
+ "halls": [
+  {
+   "id": "hall-leader",
+   "guild": "leader",
+   "x": 0,
+   "z": -13
+  },
+  {
+   "id": "hall-ops",
+   "guild": "ops",
+   "x": 23,
+   "z": -11
+  },
+  {
+   "id": "hall-grader",
+   "guild": "grader",
+   "x": -11,
+   "z": -3
+  },
+  {
+   "id": "hall-sheriff",
+   "guild": "sheriff",
+   "x": 12,
+   "z": -3
+  }
+ ],
+ "seats": [
+  {
+   "id": "seat-leader",
+   "key": "leader",
+   "name": "Leader",
+   "does": "the one locked leader; owns each order and routes it",
+   "guild": "leader",
+   "workspace": "waybill-office",
+   "x": -2.05,
+   "z": -7.4
+  },
+  {
+   "id": "seat-intake",
+   "key": "intake",
+   "name": "Intake Clerk",
+   "does": "turns an ask into one clean order on the ledger",
+   "guild": "leader",
+   "workspace": "intake-counter",
+   "x": 4.6,
+   "z": -19.25
+  },
+  {
+   "id": "seat-md-writer",
+   "key": "md-writer",
+   "name": "MD Writer",
+   "does": "writes the plan and its acceptance test first",
+   "guild": "leader",
+   "workspace": "plan-desk",
+   "x": -5.8,
+   "z": 16.9
+  },
+  {
+   "id": "seat-builder",
+   "key": "builder",
+   "name": "Builder",
+   "does": "builds the planned task and reports it with proof",
+   "guild": "leader",
+   "workspace": "builder-bench",
+   "x": -1.95,
+   "z": 6.1
+  },
+  {
+   "id": "seat-grader",
+   "key": "grader",
+   "name": "Grader",
+   "does": "runs the acceptance test, then grades the work",
+   "guild": "grader",
+   "workspace": "proof-tray",
+   "x": -16.13,
+   "z": 2.6
+  },
+  {
+   "id": "seat-analyst",
+   "key": "analyst",
+   "name": "RSI Analyst",
+   "does": "reads grades and charges; picks the weakest spot to improve",
+   "guild": "grader",
+   "workspace": "darning-loom",
+   "x": -7.9,
+   "z": 23.7
+  },
+  {
+   "id": "seat-engineer",
+   "key": "engineer",
+   "name": "RSI Engineer",
+   "does": "builds the improvement on a branch",
+   "guild": "grader",
+   "workspace": "key-bench",
+   "x": -33.6,
+   "z": 23.65
+  },
+  {
+   "id": "seat-examiner",
+   "key": "examiner",
+   "name": "RSI Examiner",
+   "does": "tests the branch against the current version; never builds",
+   "guild": "grader",
+   "workspace": "trial-balance",
+   "x": -34.4,
+   "z": 20.2
+  },
+  {
+   "id": "seat-sheriff",
+   "key": "sheriff",
+   "name": "Sheriff",
+   "does": "enforces the laws; files a charge when one is broken",
+   "guild": "sheriff",
+   "workspace": "charge-file",
+   "x": 6.88,
+   "z": 2.6
+  },
+  {
+   "id": "seat-repair",
+   "key": "repair",
+   "name": "Repair",
+   "does": "finds what broke and fixes it (self-repair)",
+   "guild": "ops",
+   "workspace": "lamp-mender",
+   "x": 36.6,
+   "z": -17.5
+  },
+  {
+   "id": "seat-upgrade",
+   "key": "upgrade",
+   "name": "Upgrade",
+   "does": "moves the society onto a new kit version",
+   "guild": "ops",
+   "workspace": "harness-register",
+   "x": 14.5,
+   "z": 20.3
+  }
+ ]
+}

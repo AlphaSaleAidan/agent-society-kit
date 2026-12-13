@@ -1,0 +1,63 @@
+{
+ "_help": "The default look. A theme folder holds a theme.json that lists ONLY what it changes (everything else falls back to this file) plus any files it names (images, logo, modules); file names resolve inside that theme's own folder. Serve one with SOCIETY_THEME_DIR=<folder>.",
+ "name": "default",
+ "title": "The Agent Society",
+ "logo": "logo.svg",
+ "palette": {
+  "ground": "#d9d0b0",
+  "wash": "#cdc39c",
+  "washB": "#c3c49a",
+  "plaza": "#efe3c4",
+  "path": "#f3e8cc",
+  "green": "#7f9462",
+  "greenB": "#5f7a52",
+  "greenC": "#93a26a",
+  "wall": "#efe2c4",
+  "timber": "#7a5534",
+  "stone": "#b9a888",
+  "ink": "#2e2216",
+  "window": "#ffc45a",
+  "skin": "#efc9a0",
+  "gold": "#c99a3a",
+  "cloud": "#f6f1e6",
+  "cloudB": "#dfe6ee",
+  "trunk": "#76502f"
+ },
+ "guilds": {
+  "leader": "#c99a3a",
+  "website": "#c4643f",
+  "tools": "#557a99",
+  "social": "#c9708a",
+  "crafts": "#86598a",
+  "ops": "#4c8769",
+  "grader": "#b44a3e",
+  "sheriff": "#3f4e6c",
+  "studio": "#2f7f86"
+ },
+ "elements": {
+  "_help": "Per-element overrides. Ids: 'hall:<hall id>' and 'seat:<seat key>' from world.json, 'god', 'sky', 'ground'. Halls take color | texture (image file, printed on the front) | module (a .js file in the theme folder, default export ({ H, C, P2, boxFold, color, x, z, seed }) => { node, height }). Seats take color | texture (printed on the figure). god takes robe and edge colours. sky (heaven) and ground take color.",
+  "ground": {},
+  "sky": {
+   "color": "#ffffff"
+  },
+  "god": {
+   "robe": "#e4cfbb",
+   "edge": "#7d6656"
+  },
+  "hall:hall-leader": {},
+  "hall:hall-ops": {},
+  "hall:hall-grader": {},
+  "hall:hall-sheriff": {},
+  "seat:leader": {},
+  "seat:intake": {},
+  "seat:md-writer": {},
+  "seat:builder": {},
+  "seat:grader": {},
+  "seat:analyst": {},
+  "seat:engineer": {},
+  "seat:examiner": {},
+  "seat:sheriff": {},
+  "seat:repair": {},
+  "seat:upgrade": {}
+ }
+}

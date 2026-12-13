@@ -1,0 +1,4069 @@
+{
+  "name": "Agent Society flow: one job from ask to live",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "8638a817-0d73-4bdf-b80f-809c6c0f840e",
+      "name": "Owner asks",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "notes": "Does: starts a job from the owner's words\nGets: a message (terminal, chat, mail)\nPasses: the raw ask\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "3f8c4cd0-5cf2-42c7-9c66-46fc468f1df5",
+      "name": "Intake Clerk",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        260,
+        0
+      ],
+      "notes": "Does: turns every incoming message into a clean order with the owner's exact words; checks freshness (source read < 1 h) before any ask\nGets: the raw ask\nPasses: one clean order on the ledger\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "27807f9b-ee3b-4509-975d-c09aef6cc11a",
+      "name": "Leader",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        520,
+        0
+      ],
+      "notes": "Does: the one locked leader; owns the order and routes it\nGets: clean order, Architect proposals, escalations\nPasses: the order to Researcher and MD Writer\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "4931bc91-ca5f-48a6-854e-8c71f98e58c5",
+      "name": "Researcher",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        780,
+        0
+      ],
+      "notes": "Does: graded research with sources; anti-lazy questionnaire; caches one answer per question\nGets: the order's open questions\nPasses: sourced facts + \"looked for, didn't find\" to MD Writer\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "a9204052-f137-4d13-9889-6aa925d6e230",
+      "name": "MD Writer",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        0
+      ],
+      "notes": "Does: writes the plan MD and the runnable acceptance test first, then splits the job into small tasks and attaches the job type's playbook\nGets: order + facts + Specialist advice\nPasses: small tasks, each with a proof check and a playbook\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "a8ef775d-9106-4512-9c03-d8385f8f66e4",
+      "name": "Specialist",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1300,
+        0
+      ],
+      "notes": "Does: picks model + technique per task from the model map; reads the guild leaderboard\nGets: small tasks (or a failed grade / stuck tab)\nPasses: each task tagged with job type, model and guild\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "80894e9f-bd67-4c38-86e9-5f63c5a1896d",
+              "leftValue": "={{ $json.highValue }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "91133d52-b04a-43f4-b4eb-1ee4c3d79938",
+      "name": "High-value task?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1560,
+        0
+      ],
+      "notes": "Does: gate on task value\nGets: a tagged task\nPasses: true: Competition. false: one guild agent\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6f4cf863-3f29-4a34-9716-b430f257e4c0",
+                    "leftValue": "={{ $json.jobType }}",
+                    "rightValue": "Website",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Website"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d4185699-82b6-47bb-8742-e1c4b9b1c204",
+                    "leftValue": "={{ $json.jobType }}",
+                    "rightValue": "Tool",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Tool"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "95a335d8-f628-43b1-bbb7-8cd09e313213",
+                    "leftValue": "={{ $json.jobType }}",
+                    "rightValue": "SEO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SEO"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "504995bf-136e-4553-94ef-9046ecfd16b0",
+                    "leftValue": "={{ $json.jobType }}",
+                    "rightValue": "Design / UI",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Design / UI"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "93fa7c80-1c42-4a57-9160-bfc7a1e049da",
+                    "leftValue": "={{ $json.jobType }}",
+                    "rightValue": "Video",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Video"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1bdf422e-4818-45e2-82df-7c2c456909b8",
+                    "leftValue": "={{ $json.jobType }}",
+                    "rightValue": "Phone / Vapi",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Phone / Vapi"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "50902daa-74fd-4308-8c94-ba77f0d525be",
+                    "leftValue": "={{ $json.jobType }}",
+                    "rightValue": "Data",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Data"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1d1b7927-d4fd-407a-9a59-a951e3f626b5",
+                    "leftValue": "={{ $json.jobType }}",
+                    "rightValue": "Rust",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Rust"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6194ab0e-daaa-48e9-9c59-effdbc39f5aa",
+                    "leftValue": "={{ $json.jobType }}",
+                    "rightValue": "Social",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Social"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "440eb0eb-5774-4012-a87b-7571b134dcb0",
+      "name": "Guild by job type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1820,
+        0
+      ],
+      "notes": "Does: sends each task to the lane or guild built for that job type\nGets: tagged tasks\nPasses: the task to one lane or guild agent\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "1c63b5ee-4114-4e2b-8ff4-d469fd978c5b",
+      "name": "Builder",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3120,
+        0
+      ],
+      "notes": "Does: build the small chunk following its playbook; subagents allowed\nGets: a task from a guild, or a fix request\nPasses: a small PR + proof to the Grader\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "9c8176fb-089e-441f-ac60-c8cc33ac0ba5",
+      "name": "Grader",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3380,
+        0
+      ],
+      "notes": "Does: runs the acceptance test first, then grades blind\nGets: the PR + proof\nPasses: a score\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "33dc316a-1d63-4759-9167-2971083ca062",
+              "leftValue": "={{ $json.grade }}",
+              "rightValue": 8,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e5b4c735-0bf4-49f4-81a7-a1bda08f3913",
+      "name": "Grade 8 or more?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3640,
+        0
+      ],
+      "notes": "Does: gate on the grade\nGets: score\nPasses: true: on to review. false: technique change\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "bcaa6a77-c0ff-4ce8-83f0-0e7735c72d2e",
+      "name": "Code Reviewer",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3900,
+        0
+      ],
+      "notes": "Does: CodeRabbit-style review of the small PR\nGets: a PR that passed the grade\nPasses: review verdict + comments\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4b50d64b-bb5b-4986-b25f-8da0e4524bea",
+              "leftValue": "={{ $json.reviewPassed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e1eeb721-890b-428b-959b-dd3633105159",
+      "name": "Review passed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4160,
+        0
+      ],
+      "notes": "Does: gate on the review\nGets: review verdict\nPasses: true: Sloth audit. false: fix\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "05837fc4-60fd-4ca7-b112-38199f6eb905",
+      "name": "Sloth Monitor",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        4420,
+        0
+      ],
+      "notes": "Does: scans the reviewer's and builder's work for lazy AI: claims with no proof, tests not run, truncated reads, \"should work\", self-grading\nGets: the reviewed PR + its report\nPasses: lazy or clean\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "801f67f6-1c0f-41b3-8d38-38f5e235bdc5",
+              "leftValue": "={{ $json.lazy }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5ef9bcab-c01f-48ae-a6e5-0603658977c4",
+      "name": "Lazy work found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4680,
+        0
+      ],
+      "notes": "Does: gate on the sloth scan\nGets: sloth result\nPasses: true: Sheriff arrests. false: Rust\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "8c3be0d5-80f7-46ef-bad3-4fc3f424e98f",
+      "name": "Rust Rewriter",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        4940,
+        0
+      ],
+      "notes": "Does: rewrites every PR in Rust\nGets: a clean PR (or a slower rewrite)\nPasses: the Rust version to the bench\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "465f8654-8a19-4886-abd0-6cb625755b04",
+      "name": "Benchmark",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        5200,
+        0
+      ],
+      "notes": "Does: bench test old vs Rust version\nGets: both versions\nPasses: speed + correctness numbers\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bd3cd501-03e7-42c6-9832-673a18beb182",
+              "leftValue": "={{ $json.faster }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7f19d473-8a96-47be-867f-743a9c7de17c",
+      "name": "Faster and still correct?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5460,
+        0
+      ],
+      "notes": "Does: gate on the bench\nGets: bench numbers\nPasses: true: merge. false: back to Rust\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "172be42d-258b-40e1-a9db-2e4fa601cabb",
+      "name": "Safe-PR merge",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        5720,
+        0
+      ],
+      "notes": "Does: merges to prod with no owner wait, by risk tier, with a second-seat check, daily caps and a digest\nGets: a benched PR or a hotfix\nPasses: the merge to Release Keeper (and Homeland Security scans it)\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "5f9b4c45-4212-4960-96b1-d5aa54296bfa",
+      "name": "Release Keeper",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        5980,
+        0
+      ],
+      "notes": "Does: canary, real-use test on live, auto-rollback\nGets: the merged change\nPasses: healthy or broken\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "74272bd2-0dcb-419b-a15a-dac812308b0a",
+              "leftValue": "={{ $json.healthy }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f3052863-1a19-4813-bbfe-d6872e160d59",
+      "name": "Healthy on live?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        6240,
+        0
+      ],
+      "notes": "Does: gate on the live check\nGets: canary + real-use result\nPasses: true: live. false: roll back\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "22fb82d4-a760-4abb-a44b-01288ff711bc",
+      "name": "Live",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        6500,
+        0
+      ],
+      "notes": "Does: the job is done and proven on live\nGets: a healthy release\nPasses: the result to Herald and Scribe\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "a2160c52-cf06-44f4-a2c3-2e7906366737",
+      "name": "Herald",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        6760,
+        -120
+      ],
+      "notes": "Does: the only seat that sends to people: second-seat check, caps, daily digest\nGets: live results and any sends\nPasses: messages + the owner's daily digest\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "b08ce656-88dd-47b2-984c-e987d938883a",
+      "name": "Scribe",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        6760,
+        120
+      ],
+      "notes": "Does: keeps lessons, decisions, post-mortems and handoffs so nothing is lost on restart\nGets: every finished job, arrest and exception\nPasses: the lesson / decision files\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "6196a9a0-1d85-43d0-bc3b-48ee49995b46",
+      "name": "SEO guild",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        -375
+      ],
+      "notes": "Does: audits, schema, content briefs, rank checks\nGets: one task of its job type\nPasses: built work to the Builder\nPlaybook: crawl audit -> keyword + intent map -> brief -> on-page + schema -> rank/CWV check\nLane: guild",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "677d29f1-8da9-4104-a67c-42fda50e5467",
+      "name": "Design / UI guild",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        -225
+      ],
+      "notes": "Does: brand palette from config, layout, motion, screenshots at real sizes\nGets: one task of its job type\nPasses: built work to the Builder\nPlaybook: real brand tokens -> structure first -> motion pass -> 390 + 1440 screenshots -> grade-clean\nLane: guild",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "08dcef55-632f-45de-9736-bebfb6a9a19b",
+      "name": "Video guild",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        -75
+      ],
+      "notes": "Does: storyboard first, generation + timeline edits, frame QC\nGets: one task of its job type\nPasses: built work to the Builder\nPlaybook: storyboard sign-off -> credit quote -> generate -> edit on timeline -> frame QC\nLane: guild",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "0abaadb0-5114-49d7-90ed-cb45f536ca25",
+      "name": "Phone / Vapi guild",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        75
+      ],
+      "notes": "Does: voice agents, prompts, call simulations\nGets: one task of its job type\nPasses: built work to the Builder\nPlaybook: prompt -> tools -> simulation suite -> test call -> transcript grade\nLane: guild",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "e2820637-c88c-4063-8459-f9c6de219630",
+      "name": "Data guild",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        225
+      ],
+      "notes": "Does: pipelines, numbers traceable to source\nGets: one task of its job type\nPasses: built work to the Builder\nPlaybook: read real rows -> pipeline -> sample-check vs source -> every number cited\nLane: guild",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "e7c72ca7-715b-4458-af08-2ead9addb26f",
+      "name": "Rust guild",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        375
+      ],
+      "notes": "Does: hot-path rewrites and benchmarks\nGets: one task of its job type\nPasses: built work to the Builder\nPlaybook: profile -> rewrite hot path -> same tests pass -> benchmark\nLane: guild",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "6654106f-7c34-4e23-b251-5b1d82a36561",
+      "name": "Website playbook",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2080,
+        -750
+      ],
+      "notes": "Does: fixes the path every website job follows so no step is skipped\nGets: a Website task\nPasses: the task + its step list to the site-type switch\nPlaybook: direction -> real brand palette -> assets -> build (React/Vite/Tailwind) -> real-use test -> grade-clean >= 8 -> preview link -> merge\nLane: website",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0339b828-31c4-4c2d-a51b-d1d1f809028e",
+                    "leftValue": "={{ $json.siteType }}",
+                    "rightValue": "Marketing site",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Marketing site"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "59513588-12cd-4f22-a69c-8466096ea7b1",
+                    "leftValue": "={{ $json.siteType }}",
+                    "rightValue": "Ecommerce",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Ecommerce"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "06379c1d-a8c7-4692-9064-0a5ba1c8d7ec",
+                    "leftValue": "={{ $json.siteType }}",
+                    "rightValue": "Web app",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Web app"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b286ff71-2fff-4fd8-a7af-dd9a62876663",
+                    "leftValue": "={{ $json.siteType }}",
+                    "rightValue": "Landing + CRO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Landing + CRO"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f455169f-3380-4fba-a5f6-2a086fac415f",
+      "name": "Website type?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2340,
+        -750
+      ],
+      "notes": "Does: picks the website guild for this kind of site\nGets: a website task\nPasses: the task to one website guild\nLane: website",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "879f94d8-9614-4175-9746-a046efa4d02b",
+      "name": "Marketing site guild",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        -975
+      ],
+      "notes": "Does: multi-page brand sites that do not read as AI-made\nGets: one website task\nPasses: the built site to the website test\nPlaybook: website-build recipe: direction -> assets -> sections -> motion -> SEO basics\nLane: website",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "5a2bf423-8349-4e0e-857b-0450b968874d",
+      "name": "Ecommerce guild",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        -825
+      ],
+      "notes": "Does: stores: catalog, cart, checkout, shipping\nGets: one website task\nPasses: the built site to the website test\nPlaybook: catalog data -> product pages -> cart -> test-mode checkout -> order email check\nLane: website",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "00376099-17aa-4b88-a88c-3fe8a8117509",
+      "name": "Web app guild",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        -675
+      ],
+      "notes": "Does: apps with login, data and dashboards\nGets: one website task\nPasses: the built site to the website test\nPlaybook: data model -> auth -> screens -> real-shaped data -> real-use on every control\nLane: website",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "8b1fe643-37c9-4b2d-85c1-c2e14116909c",
+      "name": "Landing + CRO guild",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        -525
+      ],
+      "notes": "Does: one-page offers and conversion tests\nGets: one website task\nPasses: the built site to the website test\nPlaybook: offer + copy -> page -> analytics events -> A/B plan\nLane: website",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "b3d221db-a8de-4335-8b69-2e024a70446b",
+      "name": "Website real-use test",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2860,
+        -750
+      ],
+      "notes": "Does: clicks every control on the preview with real-shaped data; fails on crashes, dead links, stale data\nGets: a built site\nPasses: a passing preview to the Builder for the PR\nLane: website",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "a0e043b7-1c43-426c-aca6-02ff3fdf5318",
+      "name": "Tool playbook",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2080,
+        825
+      ],
+      "notes": "Does: fixes the path every tool job follows\nGets: a Tool task\nPasses: the task + its step list to the tool-type switch\nPlaybook: spec + acceptance test -> build -> smoke test -> README with one example -> secret scan -> merge\nLane: tool",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b74854cc-5256-4cc7-a884-a6a2db62e2a8",
+                    "leftValue": "={{ $json.toolType }}",
+                    "rightValue": "MCP server",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "MCP server"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a0ab7b0e-b9ff-483b-915a-f7eb36e9c557",
+                    "leftValue": "={{ $json.toolType }}",
+                    "rightValue": "CLI / script",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CLI / script"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "49a988c2-e7df-4f31-950a-e8f12d96a7ef",
+                    "leftValue": "={{ $json.toolType }}",
+                    "rightValue": "Browser automation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Browser automation"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2d374fcc-1671-4169-adeb-67493d8f5ea3",
+                    "leftValue": "={{ $json.toolType }}",
+                    "rightValue": "n8n automation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "n8n automation"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "00205363-560e-47ed-b3e7-3df46edc180c",
+      "name": "Tool type?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2340,
+        825
+      ],
+      "notes": "Does: picks the tool guild for this kind of tool\nGets: a tool task\nPasses: the task to one tool guild\nLane: tool",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "dcb087d9-87b4-4bdd-98d5-b318c1a99297",
+      "name": "MCP server guild",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        600
+      ],
+      "notes": "Does: MCP servers our agents call\nGets: one tool task\nPasses: the built tool to the smoke test\nPlaybook: tool list + schemas -> server -> test client call -> register\nLane: tool",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "6dfd101e-5916-4fe8-ac41-d7a351d223a4",
+      "name": "CLI / script guild",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        750
+      ],
+      "notes": "Does: command-line tools and box scripts\nGets: one tool task\nPasses: the built tool to the smoke test\nPlaybook: usage line -> script -> self-check test -> install path\nLane: tool",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "d06f7036-f4ad-490c-8934-096ad842875c",
+      "name": "Browser automation guild",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        900
+      ],
+      "notes": "Does: scrapers and site-driving bots\nGets: one tool task\nPasses: the built tool to the smoke test\nPlaybook: target pages -> selectors -> run headless -> rate limits + robots\nLane: tool",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "e4a05ad4-cd04-45d7-b363-10ad8ce50547",
+      "name": "n8n automation guild",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        1050
+      ],
+      "notes": "Does: n8n workflows for repeat business tasks\nGets: one tool task\nPasses: the built tool to the smoke test\nPlaybook: trigger -> nodes -> error branch -> pinned-data test -> publish\nLane: tool",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "65d8c13b-bd26-41a5-94e8-d6602df26acc",
+      "name": "Tool smoke test",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2860,
+        825
+      ],
+      "notes": "Does: runs the tool once end to end on real input and checks its output\nGets: a built tool\nPasses: a working tool to the Builder for the PR\nLane: tool",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "f883b167-676b-48b2-9059-1132db1e424e",
+      "name": "Competition",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1820,
+        450
+      ],
+      "notes": "Does: for high-value tasks 2-3 guild agents build the same task in parallel\nGets: a high-value task\nPasses: 2-3 entries to the blind grade\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "2b644512-73e1-4acd-9c5d-d4305a6878c9",
+      "name": "Blind grade, pick winner",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3120,
+        450
+      ],
+      "notes": "Does: grades the entries blind (no builder names); the winner moves on\nGets: 2-3 entries\nPasses: the winner to the grade gate; every score to the leaderboard\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "0e249487-8e34-4252-aa09-bd65184d46d3",
+      "name": "Guild leaderboard",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3120,
+        690
+      ],
+      "notes": "Does: keeps win rates per guild agent, model and job type\nGets: blind-grade scores\nPasses: rankings the Specialist reads when assigning\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "383ddc31-effc-4c5b-af60-d4941dbe34f7",
+      "name": "Mid-job event",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        3380,
+        -825
+      ],
+      "notes": "Does: anything that changes a job already in flight\nGets: a new message, a third-party block, a usage alert or a prod alarm\nPasses: the event to the exception switch\nLane: exception",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "43e4b40f-f144-425c-8d57-475771a3ce15",
+                    "leftValue": "={{ $json.exception }}",
+                    "rightValue": "Scope change",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Scope change"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ae176840-d1a0-4fee-88a2-fb8dbaad3136",
+                    "leftValue": "={{ $json.exception }}",
+                    "rightValue": "Client feedback",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Client feedback"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "39580fdd-5131-4298-89cf-e401e37d2a60",
+                    "leftValue": "={{ $json.exception }}",
+                    "rightValue": "Blocked on 3rd party",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Blocked on 3rd party"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8ad80d21-f3d4-44d5-858f-d4bcc02580fe",
+                    "leftValue": "={{ $json.exception }}",
+                    "rightValue": "Hotfix",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Hotfix"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "3007830d-5e08-40fc-bc06-16cfd8a8b5ec",
+                    "leftValue": "={{ $json.exception }}",
+                    "rightValue": "Usage pause",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Usage pause"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "261512e5-8acd-40aa-ae42-34700f014e0c",
+                    "leftValue": "={{ $json.exception }}",
+                    "rightValue": "Prod broken",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Prod broken"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5d77b593-499a-4600-9206-d1e3cc20783d",
+      "name": "Exception type?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        3640,
+        -825
+      ],
+      "notes": "Does: sends each exception down its fixed path, so a change never derails the job silently\nGets: a mid-job event\nPasses: the event to one exception path\nLane: exception",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "f5767cc3-84e3-48c7-99b6-5f9f5ecd0b74",
+      "name": "Re-plan (scope change)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        4030,
+        -1200
+      ],
+      "notes": "Does: MD Writer rewrites the plan and its tests; finished tasks stay, changed ones reopen\nGets: a scope change in the owner's words\nPasses: the new plan to the MD Writer\nLane: exception",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "9bd09168-dbd3-496c-84fa-17bcd4edda9f",
+      "name": "Feedback to fix tasks",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        4030,
+        -1050
+      ],
+      "notes": "Does: turns client feedback into small fix tasks, each quoting the client's words\nGets: client feedback\nPasses: fix tasks to the Specialist\nLane: exception",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "hours"
+      },
+      "id": "2f8040ec-ac22-46c9-b032-094abc3a7aab",
+      "name": "Park + chase 3rd party",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4030,
+        -900
+      ],
+      "notes": "Does: parks the task, chases the vendor/processor on a timer; other tasks keep moving\nGets: a blocked task\nPasses: the task back when the timer fires\nLane: exception",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "414a54db-5f69-4b2c-93f4-5a425ebd3d0b",
+              "leftValue": "={{ $json.unblocked }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "dddc9374-87b7-4d23-9b10-05557c7b48a4",
+      "name": "Unblocked?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4290,
+        -900
+      ],
+      "notes": "Does: gate on the third party\nGets: the chase result\nPasses: true: back to the Builder. false: Leader escalates\nLane: exception",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "8112f484-03ce-4b6a-859f-2d3671193fb3",
+      "name": "Hotfix build",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        4030,
+        -750
+      ],
+      "notes": "Does: smallest possible fix for a live break; skips Competition and Rust\nGets: a prod break, a rollback or a critical breach\nPasses: a hotfix PR to the fast check\nLane: exception",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "87042dee-3c47-4b86-aedc-4c1db422c779",
+      "name": "Fast grade + review",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        4290,
+        -750
+      ],
+      "notes": "Does: acceptance test + one reviewer, minutes not hours\nGets: a hotfix PR\nPasses: the hotfix to Safe-PR merge; a backfill task\nLane: exception",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "266782a7-e868-46fa-9385-2f46ad4cdb78",
+      "name": "Backfill full path",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        4550,
+        -750
+      ],
+      "notes": "Does: reopens the hotfix as a normal task so it gets the full grade, Rust and review later\nGets: a shipped hotfix\nPasses: a normal task to the MD Writer\nLane: exception",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "9d8f54ac-048b-4cad-a1d1-57b3f8af5fb5",
+      "name": "Pause queue (usage)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        4030,
+        -600
+      ],
+      "notes": "Does: stops starting new tasks when usage passes 90%; running tasks finish\nGets: a usage alert\nPasses: the paused queue to the wait\nLane: exception",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "hours"
+      },
+      "id": "76258874-dc68-4065-9100-7f5a9852475c",
+      "name": "Wait for usage reset",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4290,
+        -600
+      ],
+      "notes": "Does: waits for the weekly reset or the owner's go\nGets: a paused queue\nPasses: the queue back to the Leader\nLane: exception",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "f678b466-01bf-4963-b0e2-f58fd5d848d7",
+      "name": "Technique change (failed grade)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3640,
+        330
+      ],
+      "notes": "Does: after a failed grade the Specialist must change the model, technique or split, never just repeat\nGets: grade < 8 + grader's FIX FIRST\nPasses: a new plan for the task back to the Specialist\nLane: exception",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "2f0cabcd-52f7-4db3-a043-d08bc4e7b15f",
+      "name": "Auto-rollback",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        6240,
+        330
+      ],
+      "notes": "Does: reverts the merge and sends the break to the hotfix lane\nGets: a broken live check or a prod alarm\nPasses: the failure to Hotfix build\nLane: exception",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "499c3487-5b5a-4808-a6d3-e38ae66dec4e",
+      "name": "Sheriff",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        4680,
+        600
+      ],
+      "notes": "Does: enforces the laws on every edge; arrests a failing agent (stop + charge file); writes a new law + hook when a new crime appears\nGets: lazy work, overspend, stuck tabs, security breaks, any broken law\nPasses: an arrest\nLane: law",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6fd1df57-4383-4062-8b94-2d834032a720",
+              "leftValue": "={{ $json.appealed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5d1c458a-8200-4b21-b51d-9cc19309f7ce",
+      "name": "Agent appeals?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4940,
+        600
+      ],
+      "notes": "Does: gate on appeal\nGets: the arrest\nPasses: true: Judge. false: jail\nLane: law",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "7719f8f5-3a6b-4aa4-bc01-3d4077b6557f",
+      "name": "Judge",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        5200,
+        450
+      ],
+      "notes": "Does: hears appeals on the Sheriff's arrests\nGets: the charge + evidence\nPasses: upheld or overturned\nLane: law",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "3e46553a-76cd-4ad5-afb8-55ac1a0f741f",
+      "name": "Jail + replace agent",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        5460,
+        600
+      ],
+      "notes": "Does: jails the agent in the world; builds a replacement made to avoid the same arrest; repeat offender seat gets reworked\nGets: an upheld arrest\nPasses: the task back to the Builder with the new law\nLane: law",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "5c0636cb-a9b7-45b0-8bdb-c4109d4519c8",
+      "name": "Law book",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        4680,
+        840
+      ],
+      "notes": "Does: every law and charge; each law is also a hook or test\nGets: new laws from the Sheriff\nPasses: rules every seat runs under\nLane: law",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "81dcd947-f2df-45cf-b120-f069ae7ee1ec",
+      "name": "Every 5 min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        2080,
+        -1875
+      ],
+      "notes": "Does: wakes the Monitor\nGets: every 5 min\nPasses: a tick\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "31872efa-b3e7-426f-ae90-0f8b438130db",
+      "name": "Monitor",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2340,
+        -1875
+      ],
+      "notes": "Does: checks tabs alive, load, finishing, right skills, best technique\nGets: tab heartbeats + box load\nPasses: problems found\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5bd7a22c-8f5c-4f5c-b76b-3a0fbbfda18a",
+              "leftValue": "={{ $json.problem }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bce02e23-ba42-4251-b30c-2c7a735e5158",
+      "name": "Tab stuck or overloaded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2600,
+        -1875
+      ],
+      "notes": "Does: gate on tab health\nGets: Monitor findings\nPasses: true: Specialist reassigns + Sheriff told\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "id": "3ef25101-0acc-41c3-8af8-0f2b715fe99e",
+      "name": "Hourly spend count",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        3380,
+        -1875
+      ],
+      "notes": "Does: wakes the Treasurer\nGets: hourly\nPasses: a tick\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "ffc6ca4c-cc26-42f5-9bbc-fa6941ac8595",
+      "name": "Treasurer",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3640,
+        -1875
+      ],
+      "notes": "Does: counts spend vs revenue and caps per tool\nGets: usage + Stripe numbers\nPasses: spend report to Architect; overspend to Sheriff; usage alert to the exception lane\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a0bb6d82-91be-4974-a41c-c39267ab0019",
+              "leftValue": "={{ $json.overCap }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6a897fd5-2a03-49ef-8872-7c76af770480",
+      "name": "Over a cap?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3900,
+        -1875
+      ],
+      "notes": "Does: overspending is a crime\nGets: spend report\nPasses: true: Sheriff arrests + usage pause\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days"
+            }
+          ]
+        }
+      },
+      "id": "8236aaa6-9784-4676-ae11-4b8a82a81f7a",
+      "name": "Daily",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -1875
+      ],
+      "notes": "Does: wakes the Architect\nGets: daily\nPasses: a tick\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "dcd14467-dcf3-43cf-8514-daefc7cc7f31",
+      "name": "Architect",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        260,
+        -1875
+      ],
+      "notes": "Does: above the council, no body; builds the world; wealth = real revenue + $25/wk; steers through the council as his apostles; challenges the owner with evidence\nGets: Treasurer numbers + ledger\nPasses: business ideas and challenges to the Leader\nLane: seat",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks"
+            }
+          ]
+        }
+      },
+      "id": "a674088c-5aa0-4397-bd53-acac11a9e495",
+      "name": "Weekly RSI cycle",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        3120,
+        1275
+      ],
+      "notes": "Does: wakes the RSI Analyst\nGets: weekly\nPasses: a tick\nLane: rsi",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "84080760-18d7-4a44-901d-602625107d89",
+      "name": "RSI Analyst",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3380,
+        1275
+      ],
+      "notes": "Does: reads metrics, leaderboard, charges, post-mortems and Intel finds; picks the weakest spot in the harness\nGets: leaderboard, charges, Scribe post-mortems, Treasurer numbers, Intel tools\nPasses: one upgrade proposal\nLane: rsi",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "ee4411e8-c4b9-48df-9768-29beb26c0a34",
+      "name": "RSI Engineer",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3640,
+        1275
+      ],
+      "notes": "Does: builds the upgrade on a branch of the harness\nGets: the upgrade proposal\nPasses: a harness branch to the Examiner\nLane: rsi\nCannot touch: Law book, Sheriff, Judge, Grader, RSI Examiner",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "8a2840c7-a9cf-4f99-9748-7a1ea7936b8e",
+      "name": "RSI Examiner",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3900,
+        1275
+      ],
+      "notes": "Does: runs the frozen benchmark A/B (current harness vs branch); independent, never builds or proposes\nGets: the harness branch\nPasses: A/B scores\nLane: rsi",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "addb612b-5fce-4759-a3bc-cea2b7e83e44",
+              "leftValue": "={{ $json.better }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b518a80c-c15f-43ff-a7af-ef82ef9d56c5",
+      "name": "Better on frozen benchmark?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4160,
+        1275
+      ],
+      "notes": "Does: gate on the A/B\nGets: A/B scores\nPasses: true: review + merge. false: discard\nLane: rsi",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "a3e4a8d9-41a2-42f5-8f6c-5ebcb8be05c6",
+      "name": "Harness review + merge",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        4420,
+        1275
+      ],
+      "notes": "Does: the upgrade goes through Code Reviewer, Sloth scan and Safe-PR merge like any PR\nGets: a winning branch\nPasses: a merged harness change\nLane: rsi",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "4c9547b1-200b-4c1a-b375-e85538bec4e5",
+      "name": "New harness version",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        4680,
+        1275
+      ],
+      "notes": "Does: the council runs on the upgraded harness; Scribe logs what changed and why\nGets: the merged change\nPasses: the new version to every seat\nLane: rsi",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "bdc76985-ba00-4e62-8b62-4a2054a0d368",
+      "name": "Discard upgrade",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        4420,
+        1500
+      ],
+      "notes": "Does: drops the branch and records why it lost\nGets: a losing branch\nPasses: the result back to the Analyst\nLane: rsi",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days"
+            }
+          ]
+        }
+      },
+      "id": "35e4723e-cca0-4462-a1bd-236442d958ac",
+      "name": "Daily tool scan",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        3120,
+        1950
+      ],
+      "notes": "Does: wakes the Tool Scout\nGets: daily\nPasses: a tick\nLane: intel",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "9317e252-6704-4ab0-be31-b6215b1c247d",
+      "name": "Intel: Tool Scout",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3380,
+        1950
+      ],
+      "notes": "Does: monitors new tools, model releases, repos and changelogs; looks for tools worth integrating\nGets: GitHub, release notes, research feeds\nPasses: a short list with sources\nLane: intel",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "30641587-d16d-44e1-8f1c-96f62d414ad6",
+              "leftValue": "={{ $json.worth }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "2ee7f9c6-4ff2-43fd-8445-8fd3c53512bc",
+      "name": "Worth integrating?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3640,
+        1950
+      ],
+      "notes": "Does: gate on fit + evidence (benchmarks, adoption, licence)\nGets: the short list\nPasses: true: Tool Lab. false: logged by the Scribe\nLane: intel",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "820191b8-84ed-4166-a5b8-aa14bb9f5248",
+      "name": "Intel: Tool Lab",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3900,
+        1950
+      ],
+      "notes": "Does: builds or wraps the tool for the society's stack; also develops new tools we need\nGets: a tool worth integrating\nPasses: an integration proposal to the RSI Analyst; the tool to the impressiveness check\nLane: intel",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fa94c960-8ab9-4eb5-b339-07901cb0420e",
+              "leftValue": "={{ $json.grade }}",
+              "rightValue": 9,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c4b695a4-dc94-4f96-9bcf-eb893c822a32",
+      "name": "Blind grade 9 or more?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4160,
+        1950
+      ],
+      "notes": "Does: blind grade by the Grader; the Lab never grades its own tool\nGets: the built tool\nPasses: true: publish gate. false: internal use only\nLane: intel",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "b44b0c16-d2fa-40f3-ab14-ad3629d6f195",
+      "name": "Publish gate (Examiner + Sheriff)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        4420,
+        1950
+      ],
+      "notes": "Does: auto, no per-tool OK: the RSI Examiner proves the tool works on a clean run, the Sheriff scans for secrets and private data; both must pass\nGets: a tool graded 9+\nPasses: a cleared tool to publish; a failed scan goes to the Sheriff\nLane: intel",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "2bcdf859-8fe4-4109-8959-977b34b844b1",
+      "name": "Post to the owner's GitHub",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        4680,
+        1950
+      ],
+      "notes": "Does: publishes the tool on the owner's GitHub\nGets: an approved tool\nPasses: the public link to the Herald digest\nLane: intel",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days"
+            }
+          ]
+        }
+      },
+      "id": "c2655139-cac9-4261-801e-84e871e68615",
+      "name": "Nightly red-team run",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        5200,
+        1350
+      ],
+      "notes": "Does: wakes Homeland Security (also runs on every merge)\nGets: daily\nPasses: a tick\nLane: security",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "13349903-f85a-4bcb-80b1-3f0d1a57a87b",
+      "name": "Homeland Security",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        5460,
+        1350
+      ],
+      "notes": "Does: red-team agent: probes the society's apps, keys, tunnels and agents for breaches and holes\nGets: every merge + a nightly run\nPasses: findings with proof\nLane: security",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3675b3ac-9eae-4618-8d00-63247ba0977e",
+              "leftValue": "={{ $json.found }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "66e68610-2dbe-4b88-950a-ce1691656df1",
+      "name": "Breach or hole found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5720,
+        1350
+      ],
+      "notes": "Does: gate on findings\nGets: red-team findings\nPasses: true: severity switch. false: clean report to the Scribe\nLane: security",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8b924bad-1e16-4288-b8ef-c4a437df9873",
+                    "leftValue": "={{ $json.severity }}",
+                    "rightValue": "Critical",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Critical"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7d410652-a274-4c10-b452-b5643ebbdbcf",
+                    "leftValue": "={{ $json.severity }}",
+                    "rightValue": "Normal",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Normal"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "85103da1-05fd-4f98-ac52-ad9ec84d6aa3",
+                    "leftValue": "={{ $json.severity }}",
+                    "rightValue": "Agent caused it",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Agent caused it"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d86cb75e-2d66-41d0-b683-aa4b53d067b1",
+      "name": "Severity?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        5980,
+        1350
+      ],
+      "notes": "Does: routes a finding by how bad it is\nGets: a finding\nPasses: critical: lock down. normal: fix task. agent-caused: Sheriff\nLane: security",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "35f0410c-7b97-4191-9667-ff2118bfddea",
+      "name": "Lock down + hotfix",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        6240,
+        1200
+      ],
+      "notes": "Does: pauses merges on the hit system; key rotation goes to the owner; the fix goes to the hotfix lane\nGets: a critical finding\nPasses: a hotfix task\nLane: security",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "002a5f84-b2f7-4c9e-ba14-f5b7886da48e",
+      "name": "Security fix task",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        6240,
+        1425
+      ],
+      "notes": "Does: a normal task with the finding as its acceptance test\nGets: a normal finding\nPasses: a task to the MD Writer\nLane: security",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "d426d456-9c0c-498a-9dec-3b921aa3e26c",
+      "name": "Social playbook",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2080,
+        1425
+      ],
+      "notes": "Does: fixes the path every social job follows: nothing posts without the owner's approve tap\nGets: a Social task\nPasses: the task + its step list to the screen switch\nPlaybook: skills draft -> Posts queue (draft) -> the owner approves on the phone page -> Herald publishes via the posting service -> Outcomes read back -> weekly what-worked\nLane: social",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b426a1b3-6edc-4eef-a067-1a8d2e0871dc",
+                    "leftValue": "={{ $json.socialScreen }}",
+                    "rightValue": "Connect",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Connect"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "641b83f1-4d80-4bf4-ace5-7b7420c687dd",
+                    "leftValue": "={{ $json.socialScreen }}",
+                    "rightValue": "Posts",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Posts"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6d18c4fb-8570-4207-be51-f228bf323bba",
+                    "leftValue": "={{ $json.socialScreen }}",
+                    "rightValue": "Outcomes",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Outcomes"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f29872b3-1f35-402f-9683-3a10587f4cf3",
+                    "leftValue": "={{ $json.socialScreen }}",
+                    "rightValue": "Campaigns",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Campaigns"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "723a483f-c412-4cc4-bd53-7096e036bb12",
+                    "leftValue": "={{ $json.socialScreen }}",
+                    "rightValue": "Skills",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Skills"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "87bb4526-db7c-4e16-8941-5bd077a4cead",
+      "name": "Social screen?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2340,
+        1425
+      ],
+      "notes": "Does: picks the Social screen this task belongs to\nGets: a social task\nPasses: the task to one Social seat\nLane: social",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "d5a466c5-23b5-45c6-ad81-f71f52de408c",
+      "name": "Social: Connect",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        1275
+      ],
+      "notes": "Does: one card per network (Instagram, TikTok now; YouTube, Facebook, X, LinkedIn later) via the posting service's connect links; never stores passwords\nGets: a connect task\nPasses: connected accounts to Posts\nLane: social",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "0948d89e-f3e2-4ff3-ad9f-22d347e84007",
+      "name": "Social: Skills",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        1875
+      ],
+      "notes": "Does: runs social, ad-creative, copywriting, video-use, hyperframes, openshorts; results land on Posts as drafts\nGets: a skill run\nPasses: drafts to Posts\nLane: social",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "57f04713-3cc7-46ce-b6a6-57d5506d2b84",
+      "name": "Social: Posts",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        1425
+      ],
+      "notes": "Does: queue, calendar and composer; every post stays a draft until the owner approves\nGets: drafts from Skills, connected accounts\nPasses: a draft to the approval gate\nLane: social",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "eb28d9ff-b816-4cda-b30e-d8764ce3b4b7",
+              "leftValue": "={{ $json.approved }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7ea61a78-817d-476b-acef-520026463742",
+      "name": "Owner approved post?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2860,
+        1425
+      ],
+      "notes": "Does: gate: one-tap approve on the phone page\nGets: a draft\nPasses: true: Herald publishes. false: back to Posts\nLane: social",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "0584d549-b756-4835-b82b-fc5f884ad2f3",
+      "name": "Social: Outcomes",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        1575
+      ],
+      "notes": "Does: views, reach, likes, follows per network; 30-day trend; top and bottom 3; weekly what-worked\nGets: published posts + posting-service analytics\nPasses: what-worked to the Scribe and RSI Analyst\nLane: social",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {},
+      "id": "1ad221e7-3ab3-4270-8e21-87133454bec4",
+      "name": "Social: Campaigns",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2600,
+        1725
+      ],
+      "notes": "Does: goal, dates, posts, results; organic $0; paid ads need a dollar OK each\nGets: a campaign task\nPasses: campaign posts to Posts; paid spend to the Treasurer\nLane: social",
+      "notesInFlow": false
+    },
+    {
+      "parameters": {
+        "content": "## Watchers\nRun on a clock, not per job. Monitor watches every tab; Treasurer counts money; Architect steers.",
+        "width": 4316,
+        "height": 390,
+        "color": 5
+      },
+      "id": "c8788817-e1a1-4357-869f-72c906fa62fb",
+      "name": "Note 102",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -2175
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Exceptions: reliable paths when a job changes\nScope change, client feedback, blocked 3rd party, hotfix, usage pause, prod broken. Failed grade -> technique change and rollback -> hotfix sit on the main line.",
+        "width": 1456,
+        "height": 1080,
+        "color": 4
+      },
+      "id": "fbefc4dd-b509-4784-93d8-bf02f6753dba",
+      "name": "Note 103",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3320,
+        -1515
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Website lane\nPlaybook first, then the guild for that kind of site, then a real-use test.",
+        "width": 1014,
+        "height": 840,
+        "color": 7
+      },
+      "id": "edcbbd09-d2ef-4411-a7f5-0b5ce9cc210c",
+      "name": "Note 104",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2020,
+        -1290
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Tool lane\nPlaybook first, then the guild for that kind of tool, then a smoke test.",
+        "width": 1014,
+        "height": 720,
+        "color": 7
+      },
+      "id": "1954a3d3-91ae-4083-a456-2db3757eb485",
+      "name": "Note 105",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2020,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Social guild lane (v3)\nConnect, Posts, Outcomes, Campaigns, Skills. Every post is a draft until the owner taps approve; the Herald is the only seat that publishes.",
+        "width": 1014,
+        "height": 825,
+        "color": 4
+      },
+      "id": "7a745d8d-26b3-4521-97ef-78d589ea7bad",
+      "name": "Note 106",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2020,
+        1155
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Law lane\nThe Sheriff watches every edge, not only the ones drawn. Each arrest adds a law + hook.",
+        "width": 1144,
+        "height": 585,
+        "color": 3
+      },
+      "id": "ac60ca0d-6ada-4f7f-bc4c-15daeba11eac",
+      "name": "Note 107",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4620,
+        270
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## RSI lane (self-improvement)\nAnalyst picks, Engineer builds, Examiner tests. The dashed red line: RSI cannot change the Law book, Sheriff, Judge or the scorer.",
+        "width": 1924,
+        "height": 540,
+        "color": 6
+      },
+      "id": "66dc83b0-70b7-42dd-ae73-dff0512c1f73",
+      "name": "Note 108",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3060,
+        990
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Intelligence Agency (under RSI)\nScouts new tools, builds the useful ones, feeds RSI; tools graded 9+ that the Examiner proves and the Sheriff clears go public on the owner's GitHub, no per-tool OK.",
+        "width": 1924,
+        "height": 405,
+        "color": 6
+      },
+      "id": "bbc355c4-b790-4339-a57f-e3580f6d1ed3",
+      "name": "Note 109",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3060,
+        1665
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Homeland Security\nRed-team on every merge and nightly. Critical -> hotfix lane; agent-caused -> Sheriff.",
+        "width": 1456,
+        "height": 540,
+        "color": 2
+      },
+      "id": "f74b07ef-3588-414d-ba2e-e8ddc1bc83ce",
+      "name": "Note 110",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5140,
+        990
+      ]
+    }
+  ],
+  "connections": {
+    "Owner asks": {
+      "main": [
+        [
+          {
+            "node": "Intake Clerk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intake Clerk": {
+      "main": [
+        [
+          {
+            "node": "Leader",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leader": {
+      "main": [
+        [
+          {
+            "node": "Researcher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Researcher": {
+      "main": [
+        [
+          {
+            "node": "MD Writer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MD Writer": {
+      "main": [
+        [
+          {
+            "node": "Specialist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Specialist": {
+      "main": [
+        [
+          {
+            "node": "High-value task?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "High-value task?": {
+      "main": [
+        [
+          {
+            "node": "Competition",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Guild by job type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Builder": {
+      "main": [
+        [
+          {
+            "node": "Grader",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Grader": {
+      "main": [
+        [
+          {
+            "node": "Grade 8 or more?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Grade 8 or more?": {
+      "main": [
+        [
+          {
+            "node": "Code Reviewer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Technique change (failed grade)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Reviewer": {
+      "main": [
+        [
+          {
+            "node": "Review passed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review passed?": {
+      "main": [
+        [
+          {
+            "node": "Sloth Monitor",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sloth Monitor": {
+      "main": [
+        [
+          {
+            "node": "Lazy work found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lazy work found?": {
+      "main": [
+        [
+          {
+            "node": "Sheriff",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rust Rewriter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rust Rewriter": {
+      "main": [
+        [
+          {
+            "node": "Benchmark",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Benchmark": {
+      "main": [
+        [
+          {
+            "node": "Faster and still correct?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Faster and still correct?": {
+      "main": [
+        [
+          {
+            "node": "Safe-PR merge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rust Rewriter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Safe-PR merge": {
+      "main": [
+        [
+          {
+            "node": "Release Keeper",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Homeland Security",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Release Keeper": {
+      "main": [
+        [
+          {
+            "node": "Healthy on live?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Healthy on live?": {
+      "main": [
+        [
+          {
+            "node": "Live",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Auto-rollback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Live": {
+      "main": [
+        [
+          {
+            "node": "Herald",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Scribe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guild by job type": {
+      "main": [
+        [
+          {
+            "node": "Website playbook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tool playbook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "SEO guild",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Design / UI guild",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Video guild",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Phone / Vapi guild",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Data guild",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rust guild",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Social playbook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SEO guild": {
+      "main": [
+        [
+          {
+            "node": "Builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Design / UI guild": {
+      "main": [
+        [
+          {
+            "node": "Builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video guild": {
+      "main": [
+        [
+          {
+            "node": "Builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Phone / Vapi guild": {
+      "main": [
+        [
+          {
+            "node": "Builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data guild": {
+      "main": [
+        [
+          {
+            "node": "Builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rust guild": {
+      "main": [
+        [
+          {
+            "node": "Builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Website type?": {
+      "main": [
+        [
+          {
+            "node": "Marketing site guild",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ecommerce guild",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Web app guild",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Landing + CRO guild",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Website playbook": {
+      "main": [
+        [
+          {
+            "node": "Website type?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marketing site guild": {
+      "main": [
+        [
+          {
+            "node": "Website real-use test",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ecommerce guild": {
+      "main": [
+        [
+          {
+            "node": "Website real-use test",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Web app guild": {
+      "main": [
+        [
+          {
+            "node": "Website real-use test",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Landing + CRO guild": {
+      "main": [
+        [
+          {
+            "node": "Website real-use test",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Website real-use test": {
+      "main": [
+        [
+          {
+            "node": "Builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool type?": {
+      "main": [
+        [
+          {
+            "node": "MCP server guild",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "CLI / script guild",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Browser automation guild",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "n8n automation guild",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool playbook": {
+      "main": [
+        [
+          {
+            "node": "Tool type?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP server guild": {
+      "main": [
+        [
+          {
+            "node": "Tool smoke test",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CLI / script guild": {
+      "main": [
+        [
+          {
+            "node": "Tool smoke test",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Browser automation guild": {
+      "main": [
+        [
+          {
+            "node": "Tool smoke test",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "n8n automation guild": {
+      "main": [
+        [
+          {
+            "node": "Tool smoke test",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool smoke test": {
+      "main": [
+        [
+          {
+            "node": "Builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Competition": {
+      "main": [
+        [
+          {
+            "node": "Blind grade, pick winner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Blind grade, pick winner": {
+      "main": [
+        [
+          {
+            "node": "Grade 8 or more?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Guild leaderboard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guild leaderboard": {
+      "main": [
+        [
+          {
+            "node": "Specialist",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSI Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mid-job event": {
+      "main": [
+        [
+          {
+            "node": "Exception type?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Exception type?": {
+      "main": [
+        [
+          {
+            "node": "Re-plan (scope change)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Feedback to fix tasks",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Park + chase 3rd party",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Hotfix build",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pause queue (usage)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Auto-rollback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Re-plan (scope change)": {
+      "main": [
+        [
+          {
+            "node": "MD Writer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Feedback to fix tasks": {
+      "main": [
+        [
+          {
+            "node": "Specialist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Park + chase 3rd party": {
+      "main": [
+        [
+          {
+            "node": "Unblocked?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unblocked?": {
+      "main": [
+        [
+          {
+            "node": "Builder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Leader",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hotfix build": {
+      "main": [
+        [
+          {
+            "node": "Fast grade + review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fast grade + review": {
+      "main": [
+        [
+          {
+            "node": "Safe-PR merge",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Backfill full path",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Backfill full path": {
+      "main": [
+        [
+          {
+            "node": "MD Writer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pause queue (usage)": {
+      "main": [
+        [
+          {
+            "node": "Wait for usage reset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for usage reset": {
+      "main": [
+        [
+          {
+            "node": "Leader",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Technique change (failed grade)": {
+      "main": [
+        [
+          {
+            "node": "Specialist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auto-rollback": {
+      "main": [
+        [
+          {
+            "node": "Hotfix build",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sheriff": {
+      "main": [
+        [
+          {
+            "node": "Agent appeals?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Law book",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSI Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent appeals?": {
+      "main": [
+        [
+          {
+            "node": "Judge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Jail + replace agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Judge": {
+      "main": [
+        [
+          {
+            "node": "Jail + replace agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jail + replace agent": {
+      "main": [
+        [
+          {
+            "node": "Builder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 5 min": {
+      "main": [
+        [
+          {
+            "node": "Monitor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Monitor": {
+      "main": [
+        [
+          {
+            "node": "Tab stuck or overloaded?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tab stuck or overloaded?": {
+      "main": [
+        [
+          {
+            "node": "Specialist",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Sheriff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hourly spend count": {
+      "main": [
+        [
+          {
+            "node": "Treasurer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Treasurer": {
+      "main": [
+        [
+          {
+            "node": "Over a cap?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Architect",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSI Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Over a cap?": {
+      "main": [
+        [
+          {
+            "node": "Sheriff",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Pause queue (usage)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily": {
+      "main": [
+        [
+          {
+            "node": "Architect",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Architect": {
+      "main": [
+        [
+          {
+            "node": "Leader",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekly RSI cycle": {
+      "main": [
+        [
+          {
+            "node": "RSI Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSI Analyst": {
+      "main": [
+        [
+          {
+            "node": "RSI Engineer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSI Engineer": {
+      "main": [
+        [
+          {
+            "node": "RSI Examiner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSI Examiner": {
+      "main": [
+        [
+          {
+            "node": "Better on frozen benchmark?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Better on frozen benchmark?": {
+      "main": [
+        [
+          {
+            "node": "Harness review + merge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Discard upgrade",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Harness review + merge": {
+      "main": [
+        [
+          {
+            "node": "New harness version",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Discard upgrade": {
+      "main": [
+        [
+          {
+            "node": "RSI Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scribe": {
+      "main": [
+        [
+          {
+            "node": "RSI Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily tool scan": {
+      "main": [
+        [
+          {
+            "node": "Intel: Tool Scout",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intel: Tool Scout": {
+      "main": [
+        [
+          {
+            "node": "Worth integrating?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Worth integrating?": {
+      "main": [
+        [
+          {
+            "node": "Intel: Tool Lab",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intel: Tool Lab": {
+      "main": [
+        [
+          {
+            "node": "RSI Analyst",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Blind grade 9 or more?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Blind grade 9 or more?": {
+      "main": [
+        [
+          {
+            "node": "Publish gate (Examiner + Sheriff)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publish gate (Examiner + Sheriff)": {
+      "main": [
+        [
+          {
+            "node": "Post to the owner's GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nightly red-team run": {
+      "main": [
+        [
+          {
+            "node": "Homeland Security",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Homeland Security": {
+      "main": [
+        [
+          {
+            "node": "Breach or hole found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Breach or hole found?": {
+      "main": [
+        [
+          {
+            "node": "Severity?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Severity?": {
+      "main": [
+        [
+          {
+            "node": "Lock down + hotfix",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Security fix task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sheriff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lock down + hotfix": {
+      "main": [
+        [
+          {
+            "node": "Hotfix build",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Security fix task": {
+      "main": [
+        [
+          {
+            "node": "MD Writer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Social playbook": {
+      "main": [
+        [
+          {
+            "node": "Social screen?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Social screen?": {
+      "main": [
+        [
+          {
+            "node": "Social: Connect",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Social: Posts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Social: Outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Social: Campaigns",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Social: Skills",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Social: Connect": {
+      "main": [
+        [
+          {
+            "node": "Social: Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Social: Skills": {
+      "main": [
+        [
+          {
+            "node": "Social: Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Social: Campaigns": {
+      "main": [
+        [
+          {
+            "node": "Social: Posts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Treasurer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Social: Posts": {
+      "main": [
+        [
+          {
+            "node": "Owner approved post?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Owner approved post?": {
+      "main": [
+        [
+          {
+            "node": "Herald",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Social: Posts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Herald": {
+      "main": [
+        [
+          {
+            "node": "Social: Outcomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Social: Outcomes": {
+      "main": [
+        [
+          {
+            "node": "Scribe",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSI Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "agentsocietyflow",
+  "tags": []
+}

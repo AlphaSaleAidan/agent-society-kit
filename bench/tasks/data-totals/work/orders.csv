@@ -1,0 +1,7 @@
+id,region,status,amount
+1,west,paid,"$1,200.50"
+2,West ,PAID,300
+3,east,refunded,90
+4,East,paid,$45.25
+5,north,pending,10
+6,east, paid ,"2,000"

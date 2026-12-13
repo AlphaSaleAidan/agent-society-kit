@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulseboard</title>
+  <meta name="description" content="Pulseboard: service health, uptime and incident history. All numbers are sample data." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b8cff'/%3E%3Cpath d='M5 17h6l3-7 4 13 3-6h6' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./style.css" />
+  <!-- three.js r160 from the jsDelivr CDN. To work offline, download three.module.js and point this at your copy. -->
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+</head>
+<body>
+  <header><div class="wrap row">
+    <b class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 17h7l5-12 5 22 4-10h7"/></svg>Pulseboard</b>
+    <span class="badge">SAMPLE DATA</span>
+    <time id="snapshot"></time>
+    <button id="refresh" aria-label="Refresh snapshot" title="Refresh snapshot">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>
+    </button>
+  </div></header>
+  <p id="message" class="wrap" role="status">Loading service health…</p>
+  <main class="wrap" hidden>
+    <section class="hero">
+      <canvas id="bg-canvas" aria-hidden="true"></canvas>
+      <div class="row">
+        <h1 id="health"></h1>
+        <div class="period" role="group" aria-label="History range">
+          <button>30d</button><button>60d</button><button aria-pressed="true">90d</button>
+        </div>
+      </div>
+      <div class="metric"><strong id="uptime"></strong><span>%</span></div>
+      <div id="summary"></div>
+      <div class="chart">
+        <div id="strip" tabindex="0" role="slider" aria-label="Daily status" aria-valuemin="1"></div>
+        <output hidden></output>
+      </div>
+      <div class="row axis"><span id="start"></span>
+        <span class="legend"><span class="degraded">Degraded</span><span class="outage">Outage</span></span>
+        <span id="end"></span></div>
+    </section>
+    <section class="services">
+      <div class="row"><h2>Services <small id="count"></small></h2>
+        <button id="view" aria-pressed="false">Hourly data</button>
+      </div>
+      <table aria-label="Service latency in milliseconds">
+        <thead><tr><th>Service</th><th>Status</th><th>24h trend</th><th>P50</th><th>P95</th></tr></thead>
+        <tbody id="services"></tbody>
+      </table>
+      <div id="hourly" hidden></div>
+    </section>
+    <aside>
+      <section>
+        <div class="row"><h2>Incident history</h2><span id="range"></span></div>
+        <ol id="history"></ol>
+      </section>
+      <section>
+        <h2><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>Regions</h2>
+        <ul id="regions"></ul>
+      </section>
+    </aside>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

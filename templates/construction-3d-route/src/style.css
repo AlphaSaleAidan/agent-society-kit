@@ -1,0 +1,56 @@
+@import '@fontsource/archivo/latin-400.css';
+@import '@fontsource/archivo/latin-600.css';
+@import '@fontsource/barlow-condensed/latin-800.css';
+
+* { box-sizing: border-box }
+html { scroll-behavior: smooth; scroll-snap-type: y proximity }
+body { --pad: 5vw; margin: 0; font: 400 18px var(--body), sans-serif; color: var(--concrete); background: var(--dusk) }
+.stage, .stage::after { position: fixed; inset: 0; pointer-events: none }
+.stage { background: linear-gradient(120deg,var(--dusk),var(--asphalt) 45%,var(--table)); z-index: -1 }
+.stage::after { content: ''; background: linear-gradient(90deg, var(--dusk), color-mix(in srgb,var(--dusk) 84%,transparent) 25%,transparent 64%),linear-gradient(var(--dusk),transparent 18%,transparent 83%,color-mix(in srgb,var(--dusk) 45%,transparent)) }
+a,button { color: inherit; text-decoration: none; transition: color .2s, background .2s }
+svg { width: 22px; fill: none; stroke: currentColor }
+header, nav, .logo, .email, .scroll { display: flex; align-items: center }
+header { position: fixed; z-index: 2; inset: 0 var(--pad) auto; justify-content: space-between; padding: 4vh 0 }
+.logo,h1,h2 { font: 800 1em/.92 var(--display), sans-serif; text-transform: uppercase }
+.logo { font-size: 34px; letter-spacing: -.025em }
+.logo svg { width: 41px; color: var(--accent); margin-right: 12px }
+.logo small { font-size: 15px; white-space: pre; letter-spacing: 0; margin-left: 6px }
+nav { gap: 3vw; font: 600 15px var(--body) }
+nav a:hover,.scroll:hover { color: var(--accent) }
+section { height: 100svh; min-height: 530px; padding: 0 var(--pad); display: flex; align-items: center; position: relative; scroll-snap-align: start }
+h1,h2 { margin: 0; letter-spacing: -.026em; font-size: min(7.8vw,15vh) }
+h2 { font-size: min(6.4vw,13vh) }
+em { font-style: normal; color: var(--accent) }
+p,ol { margin: 1.4em 0 1.7em; max-width: min(390px,34vw); line-height: 1.5 }
+#home p { max-width: none; font-size: clamp(14px,1.27vw,22px) }
+ol { padding-left: 1.3em }
+li { margin-bottom: 1em; padding-left: .5em }
+li::marker { color: var(--accent); font-weight: 600 }
+.email { width: fit-content; gap: 30px; background: var(--accent); color: var(--dusk); padding: 18px 23px; border-radius: 5px; font: 600 16px var(--body) }
+.email:hover { background: var(--concrete) }
+.scroll,button { position: absolute; bottom: 4vh; height: 44px }
+.scroll { gap: 10px; font: 600 12px var(--body); letter-spacing: .12em; text-transform: uppercase }
+.scroll svg { color: var(--accent) }
+button { position: fixed; right: var(--pad); width: 44px; border-radius: 50%; border: 1px solid; background: var(--dusk); display: grid; place-items: center; cursor: pointer }
+button:hover { color: var(--accent) }
+@media(max-width: 767px), (max-aspect-ratio: 1/1) {
+  body { --pad: 6vw; font-size: 16px }
+  header { padding: 22px 0 }
+  nav a:not(:last-child) { display: none }
+  .logo { font-size: 26px }
+  .logo small { font-size: 12px }
+  .logo svg { width: 32px }
+  .stage::after { background: linear-gradient(var(--dusk) 0%, color-mix(in srgb,var(--dusk) 90%,transparent) 24%, transparent 57%, transparent 83%,var(--dusk)) }
+  section { align-items: flex-start; padding-top: max(86px,12svh) }
+  h1,h2 { font-size: min(15vw,9svh) }
+  p,ol,#home p { max-width: 88vw; margin: 15px 0; font-size: 15px }
+  .email { padding: 13px 17px; gap: 18px; font-size: 15px }
+  .scroll,button { bottom: 2vh }
+}
+@media(prefers-reduced-motion:reduce) {
+  button { display: none }
+  html { scroll-behavior: auto }
+  * { transition: none }
+}
+button[hidden] { display: none }

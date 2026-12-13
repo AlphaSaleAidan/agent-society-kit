@@ -1,0 +1,3 @@
+{"name": "Alder Street Cycles", "phone": "+1-503-555-0177", "phone_display": "(503) 555-0177",
+ "address": "88 Alder Street, Portland, OR 97204", "hours": {"Mon-Fri": "10 am - 6 pm", "Sat": "9 am - 5 pm", "Sun": "closed"},
+ "services": ["Tune-ups", "Flat fixes", "Wheel truing", "Used bikes"]}

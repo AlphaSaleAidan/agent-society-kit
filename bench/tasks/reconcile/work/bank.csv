@@ -1,0 +1,5 @@
+id,date,description,amount
+b1,2026-11-03,ACME SUPPLY INV-221,-450.00
+b2,2026-11-04,Client payment ORD-9,1200.00
+b3,2026-11-10,Stripe payout,-89.10
+b4,2026-11-12,Card fee,-12.50

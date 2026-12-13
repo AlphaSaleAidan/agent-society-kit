@@ -1,0 +1,45 @@
+{
+ "name": "night",
+ "title": "The Agent Society \u00b7 night",
+ "logo": "logo.svg",
+ "palette": {
+  "ground": "#3a4562",
+  "wash": "#34405c",
+  "washB": "#3d4a68",
+  "plaza": "#b9b3c9",
+  "path": "#c9c3d6",
+  "green": "#476660",
+  "greenB": "#35504f",
+  "greenC": "#557468",
+  "wall": "#dcd7ea",
+  "timber": "#3d3450",
+  "stone": "#7a7592",
+  "ink": "#1d1a33",
+  "window": "#ffd77e",
+  "gold": "#e2c46c",
+  "trunk": "#3d3140",
+  "cloud": "#d6d9ea",
+  "cloudB": "#a4acca"
+ },
+ "guilds": {
+  "leader": "#d9b45a",
+  "grader": "#a8566e",
+  "sheriff": "#5c6fa8",
+  "ops": "#4f8f8a"
+ },
+ "elements": {
+  "god": {
+   "robe": "#a9b8e8",
+   "edge": "#2c3160"
+  },
+  "hall:hall-sheriff": {
+   "texture": "sheriff-court-night.svg"
+  },
+  "hall:hall-ops": {
+   "module": "workshop-hall.js"
+  },
+  "seat:sheriff": {
+   "color": "#2d3a6e"
+  }
+ }
+}

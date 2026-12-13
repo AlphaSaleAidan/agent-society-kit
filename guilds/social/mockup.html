@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guild Social (mockup)</title>
+<!-- PROTOTYPE, throwaway: order #954. Sample data only. No network calls to any social API. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#111214;--panel:#16181b;--card:#1a1c20;--hover:#202329;--line:#2a2d33;--line2:#33373e;
+  --ink:#ecedef;--mute:#9a9ea8;--faint:#8b909a;
+  --accent:#60a5fa;--accent-ink:#0b1220;--accent-soft:rgba(96,165,250,.12);
+  --ok:#4ade80;--ok-soft:rgba(74,222,128,.12);--wait:#f59e0b;--wait-soft:rgba(245,158,11,.13);
+  --r:8px;--sans:"Geist",ui-sans-serif,system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+svg{flex-shrink:0}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+/* shell */
+.app{display:flex;min-height:100vh}
+.rail{width:224px;flex-shrink:0;border-right:1px solid var(--line);background:var(--panel);position:sticky;top:0;height:100vh;padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;font-weight:600}
+.brand .mark{width:26px;height:26px;border-radius:6px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:13px;font-weight:600}
+.brand small{display:block;color:var(--faint);font-weight:400;font-size:12px}
+.navbtn{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:6px;color:var(--mute);text-align:left}
+.navbtn:hover{background:var(--hover);color:var(--ink)}
+.navbtn[aria-current=page]{background:var(--accent-soft);color:var(--ink)}
+.navbtn[aria-current=page] svg{color:var(--accent)}
+.navbtn .count{margin-left:auto;font:500 11px var(--mono);background:var(--wait-soft);color:var(--wait);padding:1px 6px;border-radius:10px}
+.rail-foot{margin-top:auto;padding:10px;border-top:1px solid var(--line);color:var(--faint);font-size:12px}
+main{flex:1;min-width:0;padding:28px 36px 48px}
+.wrap{max-width:1140px;margin:0 auto}
+.tabbar{display:none}
+@media (max-width:899px){
+  .rail{display:none}
+  .app{flex-direction:column}
+  main{padding:16px 16px 24px}
+  .tabbar{display:grid;grid-template-columns:repeat(6,1fr);position:sticky;bottom:0;z-index:20;background:var(--panel);border-top:1px solid var(--line);padding:6px 4px calc(8px + env(safe-area-inset-bottom))}
+  .tabbar .navbtn{flex-direction:column;gap:3px;font-size:10.5px;min-width:0;padding:6px 0;justify-content:center;text-align:center;position:relative}
+  .tabbar .navbtn[aria-current=page]{background:none;color:var(--ink)}
+  .tabbar .count{position:absolute;top:0;left:calc(50% + 6px);margin:0}
+}
+/* page header */
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.ph h1{font-size:26px;line-height:1.15;font-weight:600;letter-spacing:-.02em;margin:0}
+.ph p{margin:4px 0 0;color:var(--mute);max-width:60ch}
+.crumb{font-size:12px;color:var(--faint);margin-bottom:6px}
+@media (max-width:899px){.ph h1{font-size:22px}.btn,.btn.sm{height:44px}.seg button{min-height:44px}}
+.btn{display:inline-flex;align-items:center;gap:6px;height:34px;min-width:44px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--card);font-weight:500;font-size:13px;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{height:28px;padding:0 10px;font-size:12px}
+.btn.ghost{border-color:transparent;background:none;color:var(--mute)}
+.btn.ghost:hover{color:var(--ink);background:var(--hover)}
+.btn:focus-visible,.navbtn:focus-visible,.seg button:focus-visible,.row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* bits */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.chip{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:4px;font-size:11.5px;font-weight:500;white-space:nowrap;border:1px solid var(--line2);color:var(--mute)}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.chip.nodot::before{display:none}
+.chip.s-draft{color:var(--mute)}
+.chip.s-approval{color:var(--wait);background:var(--wait-soft);border-color:transparent}
+.chip.s-scheduled{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+.chip.s-posted,.chip.s-on{color:var(--ok);background:var(--ok-soft);border-color:transparent}
+.net{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font:600 10.5px var(--mono);background:#24272d;color:var(--ink);border:1px solid var(--line2);flex-shrink:0}
+.net.sm{width:20px;height:20px;font-size:9px;border-radius:4px}
+.nets{display:flex;gap:3px}
+.muted{color:var(--mute)}.faint{color:var(--faint)}
+.label{font-size:11.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:6px;padding:2px;background:var(--panel);max-width:100%;overflow-x:auto}
+.seg button{height:28px;padding:0 10px;border-radius:4px;color:var(--mute);font-size:13px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--hover);color:var(--ink)}
+.note{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--mute);padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.note svg{color:var(--accent);margin-top:2px}
+/* list rows */
+.list>.row{display:grid;align-items:center;gap:14px;padding:14px 16px;border-top:1px solid var(--line)}
+.list>.row:first-child{border-top:0}
+button.row{width:100%;text-align:left}
+button.row:hover{background:var(--hover)}
+/* connect */
+.conn{grid-template-columns:26px minmax(0,1.3fr) minmax(0,2fr) auto}
+.conn .who b{font-weight:500}.conn .who div{font-size:12.5px}
+.conn .how{font-size:13px}.conn .how small{display:block;color:var(--faint);font-size:12px;margin-top:2px}
+@media (max-width:899px){.conn{grid-template-columns:26px minmax(0,1fr) auto;row-gap:8px}.conn .how{grid-column:2/4}.conn .act{grid-column:3;grid-row:1}.conn .act .chip{display:none}.conn .mstat{display:block}}
+.mstat{display:none;margin-top:6px}
+.sumrow{display:flex;gap:6px 24px;flex-wrap:wrap;margin-bottom:16px;font-size:13px;color:var(--mute)}
+.sumrow b{color:var(--ink);font-weight:500}
+/* posts */
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
+.day{border-left:1px solid var(--line);min-height:300px;display:flex;flex-direction:column}
+.day:first-child{border-left:0}
+.day header{padding:8px 10px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute);display:flex;justify-content:space-between}
+.day.today header{color:var(--ink)}
+.day.today header .num{color:var(--accent)}
+.day .slots{padding:6px;display:flex;flex-direction:column;gap:6px}
+.pcard{display:block;width:100%;text-align:left;border:1px solid var(--line2);border-radius:6px;padding:8px;background:var(--panel)}
+.pcard:hover{border-color:var(--faint)}
+.pcard .t{font-size:12px;font-family:var(--mono);color:var(--faint);display:flex;justify-content:space-between;align-items:center;gap:4px}
+.pcard .cap{font-size:12.5px;margin:5px 0 7px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pcard .chip{height:18px;font-size:11px}
+.queue{display:none}
+.qday{margin-top:16px}.qday:first-child{margin-top:0}
+.qday h3{font-size:12px;color:var(--mute);font-weight:500;margin:0 0 6px}
+.prow{grid-template-columns:44px minmax(0,1fr) auto}
+.thumb{width:44px;height:56px;border-radius:5px;background:repeating-linear-gradient(135deg,#202329 0 6px,#1b1d21 6px 12px);border:1px solid var(--line2);display:grid;place-items:center;color:var(--faint)}
+.prow .cap{font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.prow .meta{display:flex;gap:8px;align-items:center;margin-top:5px;font-size:12px;color:var(--faint);flex-wrap:wrap}
+@media (max-width:899px){.week{display:none}.queue{display:block}}
+/* outcomes */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r);background:var(--card);margin-bottom:16px}
+.kpi{padding:14px 16px;border-left:1px solid var(--line)}
+.kpi:first-child{border-left:0}
+.kpi .v{font-size:24px;font-weight:500;margin-top:4px}
+.kpi .d{font-size:12px;margin-top:2px}
+.up{color:var(--ok)}.down{color:#f87171}
+@media (max-width:899px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}.kpi .v{font-size:20px}}
+.chart{padding:16px}
+.chart .head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.plot{position:relative;height:200px;margin-left:40px}
+.plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ylab{position:absolute;left:-40px;width:34px;text-align:right;font:11px var(--mono);color:var(--faint);transform:translateY(-50%)}
+.xlab{display:flex;justify-content:space-between;margin:6px 0 0 40px;font:11px var(--mono);color:var(--faint)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media (max-width:899px){.two{grid-template-columns:1fr}}
+.tbl h3{margin:0;padding:12px 16px;font-size:13px;font-weight:500;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.trow{grid-template-columns:20px minmax(0,1fr) auto}
+.trow .r{font:12px var(--mono);color:var(--faint)}
+.trow .cap{font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.trow .sub{font-size:12px;color:var(--faint);display:flex;gap:6px;align-items:center;margin-top:2px}
+.trow .v{text-align:right;font-size:13px}
+.trow .v small{display:block;color:var(--faint);font-size:11px}
+/* campaigns */
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:899px){.board{grid-template-columns:1fr}}
+.col h2{font-size:13px;font-weight:500;color:var(--mute);margin:0 0 8px;display:flex;gap:8px;align-items:center}
+.col h2 .num{color:var(--faint)}
+.camp{display:block;width:100%;text-align:left;padding:14px;margin-bottom:10px}
+.camp:hover{border-color:var(--faint)}
+.camp b{font-weight:500;font-size:14.5px}
+.camp .goal{color:var(--mute);font-size:13px;margin:4px 0 12px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12.5px}
+.facts dt{color:var(--faint)}.facts dd{margin:0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.detail{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+@media (max-width:899px){.detail{grid-template-columns:1fr}}
+.sec{padding:16px}
+.sec h3{margin:0 0 12px;font-size:13px;font-weight:500;display:flex;justify-content:space-between;align-items:center}
+.hbar{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:12.5px;margin-bottom:10px}
+.hbar .track{grid-column:1/3;height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:-4px}
+.hbar .track i{display:block;height:100%;background:var(--accent)}
+.hbar .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar .num{text-align:right;color:var(--mute)}
+/* skills */
+.skrow{grid-template-columns:minmax(0,170px) minmax(0,1fr) auto auto}
+.skrow code{font:500 13px var(--mono);color:var(--ink)}
+.skrow .use{font-size:13px;color:var(--mute)}
+@media (max-width:899px){.skrow{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.skrow .use{grid-column:1/3;grid-row:2}.skrow .cost{display:none}}
+.search{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);color:var(--faint);width:260px;max-width:100%}
+.search input{background:none;border:0;outline:0;flex:1;min-width:0;color:var(--ink)}
+.group-h{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 8px}
+.group-h:first-of-type{margin-top:0}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;opacity:0;pointer-events:none;transition:opacity .18s}
+.sheet{position:fixed;z-index:41;background:var(--panel);border-left:1px solid var(--line);top:0;right:0;bottom:0;width:460px;max-width:100%;display:flex;flex-direction:column;transform:translateX(24px);opacity:0;pointer-events:none;transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .18s}
+.open .scrim{opacity:1;pointer-events:auto}
+.open .sheet{transform:none;opacity:1;pointer-events:auto}
+@media (max-width:899px){
+  .sheet{top:auto;left:0;width:auto;max-height:88vh;border-left:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;transform:translateY(32px)}
+}
+@media (prefers-reduced-motion:reduce){.sheet,.scrim{transition:none}}
+.sh-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.sh-h h2{margin:0;font-size:17px;font-weight:600}
+.sh-h p{margin:2px 0 0;font-size:12.5px;color:var(--faint)}
+.sh-b{padding:16px 18px;overflow-y:auto;flex:1}
+.sh-f{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.field{margin-bottom:16px}
+.field>.label{display:block;margin-bottom:6px}
+.netpick{display:flex;gap:6px;flex-wrap:wrap}
+.netpick button{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 4px;border:1px solid var(--line2);border-radius:6px;font-size:13px;color:var(--mute)}
+.netpick button[aria-pressed=true]{border-color:var(--accent);color:var(--ink);background:var(--accent-soft)}
+textarea,.inp{width:100%;background:var(--card);border:1px solid var(--line2);border-radius:6px;padding:9px 10px;outline:0}
+textarea:focus,.inp:focus{border-color:var(--accent)}
+textarea{min-height:96px;resize:vertical}
+.drop{border:1px dashed var(--line2);border-radius:6px;padding:18px;text-align:center;color:var(--faint);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:13px;margin:0 0 16px}
+.kv dt{color:var(--faint)}.kv dd{margin:0}
+.steps{display:flex;gap:0;margin:4px 0 18px;font-size:11.5px}
+.steps span{flex:1;padding-top:8px;border-top:2px solid var(--line);color:var(--faint)}
+.steps span.on{border-color:var(--accent);color:var(--ink)}
+.callout{border:1px solid var(--line);border-radius:6px;padding:12px;font-size:13px;color:var(--mute);background:var(--card)}
+.callout b{color:var(--ink);font-weight:500}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:13px;font-weight:500;opacity:0;transition:opacity .18s,transform .18s;z-index:60;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:899px){.toast{bottom:88px}}
+@media (max-width:899px){.btn,.btn.sm,.seg button{height:44px}}
+@media (max-width:899px){.prow{grid-template-columns:44px minmax(0,1fr)}.prow>.chip{grid-column:2;justify-self:start;margin-top:6px}.search{height:44px}.seg button{min-width:44px}}
+.search input::placeholder{color:var(--mute)}
+.prodrow{grid-template-columns:minmax(0,1fr) 220px;align-items:center}
+.pstep{display:flex;gap:4px;margin-top:10px;max-width:420px}.pstep i{flex:1;height:4px;border-radius:2px;background:var(--line2)}.pstep i.done{background:var(--accent)}.pstep i.now{background:var(--wait)}
+.pnow{display:flex;flex-direction:column;gap:2px;align-items:flex-start}.pnow .btn{margin-top:6px}
+.stagerow{grid-template-columns:28px minmax(0,1fr) minmax(0,260px) 96px;align-items:center}
+.stagerow .tools{font:12px var(--mono);color:var(--mute);white-space:normal}
+@media (max-width:899px){.prodrow{grid-template-columns:1fr}.stagerow{grid-template-columns:28px minmax(0,1fr)}.stagerow .tools,.stagerow>.chip,.stagerow>span:last-child{grid-column:2}.stagerow>.chip{justify-self:start}}
+.needc{font-size:11.5px;color:var(--wait);margin-top:4px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div id="sheetRoot"><div class="scrim" data-act="close"></div><aside class="sheet" role="dialog" aria-modal="true" id="sheet"></aside></div>
+<div class="toast" id="toast"></div>
+<script>
+// PROTOTYPE, throwaway. All state in memory; nothing leaves the page.
+const I = {
+  connect:'<path d="M9 15l6-6"/><path d="M11 6l1.5-1.5a4.2 4.2 0 016 6L17 12"/><path d="M13 18l-1.5 1.5a4.2 4.2 0 01-6-6L7 12"/>',
+  posts:'<rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/>',
+  outcomes:'<path d="M4 19.5h16"/><path d="M6 16l4-5 3.5 3L19 7"/>',
+  campaigns:'<path d="M4 20V5"/><path d="M4 5h11l-2 4 2 4H4"/>',
+  production:'<rect x="3.5" y="6" width="12" height="12" rx="2"/><path d="M15.5 10.5l5-3v9l-5-3"/>',
+  skills:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13.5v6M13.5 16.5h6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>', info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',
+  play:'<path d="M8 5.5v13l10-6.5z"/>', image:'<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M20 16l-5-5-7 8"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>', back:'<path d="M15 6l-6 6 6 6"/>', check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3.5h16V16"/>',
+};
+const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1)+'k':String(n);
+
+const NETS={
+  ig:{m:'IG',name:'Instagram',handle:'@ai.dan_pierce',on:true,how:'Meta Graph API (Instagram Content Publishing)',req:'Needs a Business or Creator account (Instagram Login, no Facebook Page needed).',via:'Or via Post for Me scheduler, $10/mo'},
+  tt:{m:'TT',name:'TikTok',handle:'@aidan.pierce21',on:true,how:'TikTok Content Posting API',req:'Needs an app audit before posts can be public; until then posts land private.',via:'Or via Post for Me scheduler, $10/mo'},
+  yt:{m:'YT',name:'YouTube',handle:'the owner Pierce (sample)',on:true,how:'YouTube Data API v3 (videos.insert)',req:'Google OAuth; default quota allows 100 uploads a day, public posts OK since Nov 2026.',via:'Shorts post as normal uploads under 3 min, vertical'},
+  fb:{m:'FB',name:'Facebook Page',handle:'Page not picked',on:false,how:'Meta Graph API (Pages)',req:'Needs Page admin; shares the Meta app with Instagram.',via:'Meta Ads lives here too (paid boosts)'},
+  x:{m:'X',name:'X',handle:'Account not picked',on:false,how:'X API v2 (POST /2/tweets)',req:'Pay per use: about $1.50 per 100 posts.',via:'Or via Post for Me scheduler, $10/mo'},
+  li:{m:'in',name:'LinkedIn',handle:'Profile not picked',on:false,how:'LinkedIn Posts API (Share on LinkedIn)',req:'Personal profile posting is open; Page posting needs partner approval.',via:'Or via Post for Me scheduler, $10/mo'},
+};
+const DAYS=['Mon 30','Tue 1','Wed 2','Thu 3','Fri 4','Sat 5','Sun 6'];
+const DAYLONG=['Monday, Nov 30','Tuesday, Dec 1','Wednesday, Dec 2 (today)','Thursday, Dec 3','Friday, Dec 4','Saturday, Dec 5','Sunday, Dec 6'];
+const S={
+  tab:'connect', net:'all', camp:null, skq:'', nextId:8,
+  posts:[
+    {id:1,type:'Reel',nets:['ig'],day:0,time:'18:00',status:'posted',camp:'c1',cap:'3 agents, one inbox: how Guild runs my week',views:18400,likes:1210},
+    {id:2,type:'TikTok video',nets:['tt'],day:1,time:'12:30',status:'posted',camp:'c1',cap:'Watch an agent cut a 40-minute stream into 6 shorts',views:42100,likes:3380},
+    {id:3,type:'Carousel',nets:['ig'],day:3,time:'09:00',status:'approval',camp:'c1',cap:'The 5 skills I use for every launch (slide 5 is the one nobody uses)'},
+    {id:4,type:'Short',nets:['yt'],day:3,time:'17:00',status:'scheduled',camp:'c2',cap:'Generated vs real footage: which one did you spot?'},
+    {id:5,type:'TikTok video',nets:['tt'],day:4,time:'19:00',status:'draft',camp:'c1',cap:'Day in the harness: the 6am lead round'},
+    {id:6,type:'Reel',nets:['ig','fb'],day:5,time:'11:00',status:'approval',camp:'c3',cap:'Before and after: a site redesign in 90 seconds'},
+    {id:7,type:'Short',nets:['yt','tt'],day:6,time:'15:00',status:'draft',camp:'c2',cap:'Kinetic type test #2, built with one prompt'},
+  ],
+};
+const ST={draft:'Draft',approval:'Needs approval',scheduled:'Scheduled',posted:'Posted'};
+const needNet=p=>{const k=p.status!=='posted'&&p.nets.find(k=>!NETS[k].on);return k?`<div class="needc">${NETS[k].name} not connected</div>`:''};
+const chip=s=>`<span class="chip s-${s}">${ST[s]}</span>`;
+const netm=(k,sm)=>`<span class="net${sm?' sm':''}" title="${NETS[k].name}">${NETS[k].m}</span>`;
+const nets=a=>`<span class="nets">${a.map(k=>netm(k,1)).join('')}</span>`;
+
+const TABS=[['connect','Connect'],['posts','Posts'],['outcomes','Outcomes'],['campaigns','Campaigns'],['production','Studio'],['skills','Skills']];
+function nav(){
+  const pend=S.posts.filter(p=>p.status==='approval').length;
+  return TABS.map(([k,l])=>`<button class="navbtn" data-tab="${k}" ${S.tab===k?'aria-current="page"':''}>${ic(k)}<span>${l}</span>${k==='posts'&&pend?`<span class="count" aria-label="${pend} need approval">${pend}</span>`:''}</button>`).join('');
+}
+function render(){
+  const v={connect,posts,outcomes,campaigns,production,skills}[S.tab]();
+  document.getElementById('app').innerHTML=`
+  <nav class="rail" aria-label="Social"><div class="brand"><span class="mark">G</span><div>Guild<small>Social</small></div></div>${nav()}
+    <div class="rail-foot">Mockup. Nothing here is connected or posts.</div></nav>
+  <main><div class="wrap">${v}</div></main>
+  <nav class="tabbar" aria-label="Social">${nav()}</nav>`;
+}
+
+/* 1 CONNECT */
+function connect(){
+  const on=Object.values(NETS).filter(n=>n.on).length;
+  return `<div class="ph"><div><div class="crumb">Guild / Social</div><h1>Connect</h1><p>Each network, how it would connect, and what it needs first. Connected rows are sample state.</p></div></div>
+  <div class="sumrow"><span><b class="num">${on}</b> of 6 connected (sample)</span><span><b>Posting rule</b> every post waits for your approval</span><span><b>Spend</b> $0 until you OK a plan</span></div>
+  <div class="panel list">${Object.entries(NETS).map(([k,n])=>`
+    <div class="row conn">${netm(k)}
+      <div class="who"><b>${n.name}</b><div class="${n.on?'':'faint'}">${esc(n.handle)}</div><div class="mstat">${n.on?'<span class="chip s-on">Connected (sample)</span>':'<span class="chip">Not connected</span>'}</div></div>
+      <div class="how">${n.how}<small>${n.req} ${n.via}.</small></div>
+      <div class="act" style="display:flex;gap:10px;align-items:center;justify-self:end;flex-wrap:wrap;justify-content:flex-end">${n.on?'<span class="chip s-on">Connected (sample)</span>':'<span class="chip">Not connected</span>'}
+        <button class="btn sm ${n.on?'':'primary'}" data-act="connect" data-k="${k}">${n.on?'Manage':'Connect'}</button></div>
+    </div>`).join('')}</div>`;
+}
+function connectSheet(k){
+  const n=NETS[k];
+  sheet(`${n.name}`,`${n.on?'Manage connection':'Connect'} · ${esc(n.handle)}`,`
+    <div class="callout" style="margin-bottom:16px"><b>Not wired in the mockup.</b> No sign-in opens and no account is touched. This is what the real build would do:</div>
+    <dl class="kv"><dt>Connects via</dt><dd>${n.how}</dd><dt>Needs first</dt><dd>${n.req}</dd><dt>Alternative</dt><dd>${n.via}</dd><dt>Can post</dt><dd>Only after you approve each post</dd><dt>Reads</dt><dd>Views, reach, likes, follows per post</dd></dl>
+    <div class="note">${ic('lock',16)}<span>Tokens would live in <span class="num">your secrets folder</span>, one file per network. Nothing is stored here.</span></div>`,
+    `<button class="btn" data-act="close">Close</button><button class="btn primary" disabled style="opacity:.5;cursor:not-allowed">${ic('lock',14)} Connect (off in mockup)</button>`);
+}
+
+/* 2 POSTS */
+function posts(){
+  const pc=p=>`<button class="pcard" data-act="post" data-id="${p.id}"><div class="t"><span>${p.time}</span>${nets(p.nets)}</div><div class="cap">${esc(p.cap)}</div>${needNet(p)}<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap">${chip(p.status)}<span class="faint" style="font-size:11px">${p.type}</span></div></button>`;
+  const counts=Object.keys(ST).map(s=>`<span>${chip(s).replace('</span>',` <span class="num">${S.posts.filter(p=>p.status===s).length}</span></span>`)}</span>`).join('');
+  const byDay=DAYS.map((d,i)=>S.posts.filter(p=>p.day===i).sort((a,b)=>a.time.localeCompare(b.time)));
+  return `<div class="ph"><div><div class="crumb">Guild / Social</div><h1>Posts</h1><p>Week of Nov 30. Every post is a draft until you approve it. Approved posts go to the schedule.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${S.posts.some(p=>p.status==='approval')?`<button class="btn primary" data-act="review">Review ${S.posts.filter(p=>p.status==='approval').length} posts</button>`:''}<button class="btn" data-act="compose">${ic('plus',16)} New post</button></div></div>
+  <div class="toolbar"><div style="display:flex;gap:8px;flex-wrap:wrap">${counts}</div><div class="faint" style="font-size:12px">Draft → Needs approval → Scheduled → Posted</div></div>
+  <div class="week">${byDay.map((ps,i)=>`<section class="day ${i===2?'today':''}"><header><span>${DAYS[i].split(' ')[0]}</span><span class="num">${DAYS[i].split(' ')[1]}</span></header><div class="slots">${ps.map(pc).join('')}</div></section>`).join('')}</div>
+  <div class="queue">${byDay.map((ps,i)=>ps.length?`<div class="qday"><h3>${DAYLONG[i]}</h3><div class="panel list">${ps.map(p=>`
+    <button class="row prow" data-act="post" data-id="${p.id}"><span class="thumb">${ic(p.type==='Carousel'?'image':'play',16)}</span>
+    <div><div class="cap">${esc(p.cap)}</div>${needNet(p)}<div class="meta"><span class="num">${p.time}</span>${nets(p.nets)}<span>${p.type}</span></div></div>${chip(p.status)}</button>`).join('')}</div></div>`:'').join('')}</div>`;
+}
+function postSheet(id){
+  const p=S.posts.find(x=>x.id===id), order=['draft','approval','scheduled','posted'], at=order.indexOf(p.status);
+  const acts={
+    draft:`<button class="btn" data-act="close">Close</button><button class="btn primary" data-act="setst" data-id="${id}" data-st="approval">Send for approval</button>`,
+    approval:`<button class="btn" data-act="setst" data-id="${id}" data-st="draft">Send back to draft</button><button class="btn primary" data-act="setst" data-id="${id}" data-st="scheduled">${ic('check',15)} Approve and schedule</button>`,
+    scheduled:`<button class="btn" data-act="setst" data-id="${id}" data-st="draft">Unschedule</button><button class="btn primary" data-act="close">Done</button>`,
+    posted:`<button class="btn primary" data-act="close">Close</button>`,
+  }[p.status];
+  const camp=CAMPS.find(c=>c.id===p.camp), miss=p.status!=='posted'&&p.nets.find(k=>!NETS[k].on);
+  if(miss) acts[p.status]=`<button class="btn" data-act="close">Close</button><button class="btn primary" data-act="connect" data-k="${miss}">Connect ${NETS[miss].name} first</button>`;
+  sheet(esc(p.cap),`${p.type} · ${DAYLONG[p.day].replace(' (today)','')} at ${p.time}`,`
+    <div class="steps">${order.map((s,i)=>`<span class="${i<=at?'on':''}">${ST[s]}</span>`).join('')}</div>
+    <div style="display:flex;gap:12px;margin-bottom:16px"><span class="thumb" style="width:72px;height:92px">${ic(p.type==='Carousel'?'image':'play',20)}</span>
+      <div style="min-width:0"><div style="font-size:15px">${esc(p.cap)}</div><div style="margin-top:8px">${chip(p.status)}</div></div></div>
+    <dl class="kv"><dt>Networks</dt><dd style="display:flex;gap:6px;flex-wrap:wrap">${p.nets.map(k=>`${netm(k,1)} ${NETS[k].name}`).join(' ')}</dd>
+      <dt>Campaign</dt><dd>${camp?camp.name:'None'}</dd><dt>Media</dt><dd class="muted">Placeholder (no file in mockup)</dd>
+      ${p.status==='posted'?`<dt>Views</dt><dd class="num">${p.views.toLocaleString()}</dd><dt>Likes</dt><dd class="num">${p.likes.toLocaleString()}</dd>`:''}</dl>
+    ${p.status==='approval'?'<div class="note">'+ic('info',16)+'<span>Waiting on you. Approving schedules it; in the real build the post goes out at this time.</span></div>':''}
+    ${p.status==='scheduled'?'<div class="note">'+ic('check',16)+'<span>Approved. In the mockup nothing is sent at this time.</span></div>':''}`, acts);
+}
+function composeSheet(){
+  S.draft={nets:['ig'],type:'Reel'};
+  sheet('New post','Saved as a draft. Nothing posts until you approve it.',`
+    <div class="field"><span class="label">Networks</span><div class="netpick" id="np">${Object.keys(NETS).map(k=>`<button data-act="picknet" data-k="${k}" aria-pressed="${k==='ig'}">${netm(k,1)}${NETS[k].name}</button>`).join('')}</div></div>
+    <div class="field"><span class="label">Format</span><div class="seg" id="fmt">${['Reel','Carousel','TikTok video','Short'].map(t=>`<button data-act="picktype" data-t="${t}" aria-pressed="${t==='Reel'}">${t}</button>`).join('')}</div></div>
+    <div class="field"><label class="label" for="cap">Caption</label><textarea id="cap" maxlength="2200" placeholder="What is this post about?"></textarea><div class="faint num" style="font-size:11px;text-align:right;margin-top:4px" id="cc">0 / 2200</div></div>
+    <div class="field"><span class="label">Media</span><div class="drop">${ic('upload',20)}<span>Media placeholder</span><span style="font-size:12px">Upload is not wired in the mockup</span></div></div>
+    <div class="field"><label class="label" for="when">Schedule for</label><select id="when" class="inp">${DAYLONG.slice(2).map((d,i)=>`<option value="${i+2}">${d}</option>`).join('')}</select>
+      <input id="time" class="inp" type="time" value="18:00" style="margin-top:8px"></div>`,
+    `<button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="savedraft">Save draft</button>`);
+}
+
+/* 3 OUTCOMES */
+function rng(seed){return()=>((seed=Math.imul(seed^seed>>>15,seed|1)^(seed+Math.imul(seed^seed>>>7,seed|61)),((seed^seed>>>14)>>>0)/4294967296))}
+const OUT={ig:{seed:3,base:5200,tot:[148200,96400,11820,640],d:[12,9,6,18]},tt:{seed:7,base:9800,tot:[286900,171300,24150,1180],d:[31,24,19,42]},yt:{seed:11,base:1400,tot:[38600,22100,2140,96],d:[-4,-2,3,8]}};
+function series(k){const o=OUT[k],r=rng(o.seed),raw=Array.from({length:30},(_,i)=>o.base*(0.55+r()*0.7)*(1+i/45)*(i%7===5?1.6:1)),f=o.tot[0]/raw.reduce((a,b)=>a+b,0);return raw.map(v=>Math.round(v*f))}
+const TOPPOSTS=[
+  ['tt','Agent cuts a 40-min stream into 6 shorts',42100,'TikTok video'],['tt','I let an agent run my calendar for a week',31800,'TikTok video'],
+  ['ig','3 agents, one inbox',18400,'Reel'],['ig','What a $0 launch actually looked like',12600,'Reel'],['yt','Kinetic type test #1',9900,'Short'],
+  ['ig','My desk setup, honest version',4100,'Carousel'],['yt','Why I stopped using templates',1800,'Short'],['tt','Reading my own analytics live',2300,'TikTok video'],
+  ['yt','Harness tour, 58 seconds',1100,'Short'],['ig','Thread: 10 prompts I reuse',2900,'Carousel']];
+function outcomes(){
+  const ks=S.net==='all'?['ig','tt','yt']:[S.net];
+  const tot=[0,1,2,3].map(i=>ks.reduce((a,k)=>a+OUT[k].tot[i],0));
+  const del=[0,1,2,3].map(i=>Math.round(ks.reduce((a,k)=>a+OUT[k].d[i]*OUT[k].tot[i],0)/tot[i]));
+  const ser=Array.from({length:30},(_,i)=>ks.reduce((a,k)=>a+series(k)[i],0));
+  const max=Math.ceil(Math.max(...ser)/5000)*5000, W=600,H=200;
+  const pts=ser.map((v,i)=>[i*W/29,H-v/max*H]);
+  const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const best=ser.indexOf(Math.max(...ser));
+  const list=TOPPOSTS.filter(p=>ks.includes(p[0])).sort((a,b)=>b[2]-a[2]);
+  const trow=(p,i)=>`<div class="row trow"><span class="r">${i+1}</span><div style="min-width:0"><div class="cap">${p[1]}</div><div class="sub">${netm(p[0],1)}${p[3]}</div></div><div class="v num">${fmt(p[2])}<small>views</small></div></div>`;
+  const L=['Views','Reach','Likes','Follows'];
+  return `<div class="ph"><div><div class="crumb">Guild / Social</div><h1>Outcomes</h1><p>Last 30 days, Nov 2 to Dec 1. <span class="chip nodot" style="margin-left:4px">Sample data</span></p></div>
+    <div class="seg" role="group" aria-label="Network">${[['all','All'],['ig','Instagram'],['tt','TikTok'],['yt','YouTube']].map(([k,l])=>`<button data-act="net" data-k="${k}" aria-pressed="${S.net===k}">${l}</button>`).join('')}</div></div>
+  <div class="kpis">${L.map((l,i)=>`<div class="kpi"><div class="label">${l}</div><div class="v num">${fmt(tot[i])}</div><div class="d num ${del[i]<0?'down':'up'}">${del[i]<0?'':'+'}${del[i]}% <span class="faint">vs prior 30d</span></div></div>`).join('')}</div>
+  <div class="panel chart"><div class="head"><span style="font-weight:500">Daily views</span><span class="faint" style="font-size:12px">Peak <span class="num" style="color:var(--ink)">${fmt(ser[best])}</span> on Nov ${best+2<=30?best+2:'30'}</span></div>
+    <div class="plot">${[0,.5,1].map(f=>`<span class="ylab" style="top:${(1-f)*100}%">${fmt(max*f)}</span>`).join('')}
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Daily views over 30 days">
+      ${[0,.25,.5,.75,1].map(f=>`<line x1="0" x2="${W}" y1="${H*f}" y2="${H*f}" stroke="var(--line)" vector-effect="non-scaling-stroke"/>`).join('')}
+      <path d="${line} L${W} ${H} L0 ${H}Z" fill="var(--accent)" opacity=".08"/>
+      <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+      <line x1="${pts[best][0]}" x2="${pts[best][0]}" y1="0" y2="${H}" stroke="var(--faint)" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
+    </svg></div>
+    <div class="xlab"><span>Nov 2</span><span>Nov 9</span><span>Nov 16</span><span>Nov 23</span><span>Dec 1</span></div></div>
+  <div class="two"><div class="panel tbl"><h3>Top 3 posts <span class="faint">by views</span></h3><div class="list">${list.slice(0,3).map(trow).join('')}</div></div>
+    <div class="panel tbl"><h3>Bottom 3 posts <span class="faint">by views</span></h3><div class="list">${list.slice(-3).reverse().map(trow).join('')}</div></div></div>
+  <div class="panel tbl" style="margin-top:16px"><h3>By network</h3><div class="list"><div class="row faint" style="grid-template-columns:26px minmax(0,1fr) repeat(4,minmax(0,64px));gap:10px;font-size:11px;padding-top:8px;padding-bottom:8px"><span></span><span></span>${L.map(l=>`<span style="text-align:right">${l}</span>`).join('')}</div>${['ig','tt','yt'].map(k=>`<div class="row" style="grid-template-columns:26px minmax(0,1fr) repeat(4,minmax(0,64px));gap:10px">${netm(k)}<div style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${NETS[k].name}</div>${OUT[k].tot.map(v=>`<span class="num" style="text-align:right;font-size:13px">${fmt(v)}</span>`).join('')}</div>`).join('')}
+    </div></div>`;
+}
+
+/* 4 CAMPAIGNS */
+const CAMPS=[
+  {id:'c1',name:'Guild build-in-public',col:'Live',goal:'Grow Instagram + TikTok by 500 follows in December',nets:['ig','tt','yt'],dates:'Nov 30 – Dec 31 (Nov 30 teaser counts)',budget:'$0 organic',prog:.424,res:{views:60500,follows:212,watch:'7.4s'},verdict:'212 of 500 follows, day 2 of 31: on pace'},
+  {id:'c2',name:'Openshorts clip test',col:'Live',goal:'Find which stream clips hold viewers past 3 seconds',nets:['yt','tt'],dates:'Nov 24 – Dec 8',budget:'$0 organic',prog:.6,res:{views:14200,follows:38,watch:'5.1s'},verdict:'Clips that open on the result hold 2x longer past 3s'},
+  {id:'c3',name:'Boost the best reel',col:'Planning',goal:'Paid reach test on the top-performing reel',nets:['ig','fb'],dates:'Dec 7 – Dec 14',budget:'$150 Meta Ads (needs your OK)',prog:0,res:null,verdict:'Waiting for your OK on the $150 budget'},
+  {id:'c4',name:'November reels sprint',col:'Done',goal:'One reel a day for 4 weeks; learn the format',nets:['ig'],dates:'Nov 1 – Nov 28',budget:'$0 organic',prog:1,res:{views:148200,follows:640,watch:'6.2s'},verdict:'Learned: talking-head reels beat screen recordings 3 to 1 on views',old:[['20 reels posted',148200]]},
+];
+function campaigns(){
+  if(S.camp) return campDetail(CAMPS.find(c=>c.id===S.camp));
+  const card=c=>{const n=S.posts.filter(p=>p.camp===c.id).length||(c.old?20:0);return `<button class="panel camp" data-act="camp" data-id="${c.id}"><b>${c.name}</b><div class="goal">${c.goal}</div>
+    <dl class="facts"><dt>Networks</dt><dd>${nets(c.nets)}</dd><dt>Dates</dt><dd>${c.dates}</dd><dt>Posts</dt><dd class="num">${n}</dd><dt>Budget</dt><dd>${c.budget}</dd></dl>
+    <div class="bar"><i style="width:${c.prog*100}%"></i></div><div class="goal" style="margin-top:8px;color:var(--ink)">${c.verdict}</div></button>`};
+  return `<div class="ph"><div><div class="crumb">Guild / Social</div><h1>Campaigns</h1><p>A campaign groups posts around one goal. Organic is $0; paid runs through Meta Ads and only after you OK the budget.</p></div>
+    <button class="btn primary" data-act="newcamp">${ic('plus',16)} New campaign</button></div>
+  <div class="board">${['Planning','Live','Done'].map(col=>{const cs=CAMPS.filter(c=>c.col===col);return `<div class="col"><h2>${col} <span class="num">${cs.length}</span></h2>${cs.map(card).join('')}</div>`}).join('')}</div>`;
+}
+function campDetail(c){
+  const ps=S.posts.filter(p=>p.camp===c.id), posted=ps.filter(p=>p.views), mx=Math.max(1,...posted.map(p=>p.views));
+  return `<div class="ph"><div><button class="btn ghost sm" data-act="camp" data-id="" style="margin:0 0 8px -10px">${ic('back',14)} Campaigns</button><h1>${c.name}</h1><p>${c.goal}</p><p style="color:var(--ink);font-weight:500;margin-top:6px">Result so far: ${c.verdict}</p></div>
+    <span class="chip ${c.col==='Live'?'s-on':c.col==='Planning'?'s-approval':''}">${c.col}</span></div>
+  ${c.res?`<div class="kpis"><div class="kpi"><div class="label">Views</div><div class="v num">${fmt(c.res.views)}</div></div><div class="kpi"><div class="label">Follows gained</div><div class="v num">${c.res.follows}</div></div><div class="kpi"><div class="label">Avg watch</div><div class="v num">${c.res.watch}</div></div><div class="kpi"><div class="label">Spend</div><div class="v num">$0</div></div></div>`
+   :`<div class="note" style="margin-bottom:16px">${ic('lock',16)}<span>Paid campaign. Nothing is spent until you approve the $150 budget. No results yet.</span></div>`}
+  <div class="detail"><div class="panel"><div class="sec" style="padding-bottom:0"><h3>Posts in this campaign <span class="faint num">${ps.length||20}</span></h3></div>
+    <div class="list" style="border-top:1px solid var(--line)">${ps.length?ps.map(p=>`<button class="row prow" data-act="post" data-id="${p.id}"><span class="thumb">${ic(p.type==='Carousel'?'image':'play',16)}</span><div><div class="cap">${esc(p.cap)}</div><div class="meta"><span>${DAYS[p.day]}</span><span class="num">${p.time}</span>${nets(p.nets)}</div></div>${chip(p.status)}</button>`).join('')
+      :`<div class="row muted" style="font-size:13px">20 reels, posted Nov 1 to Nov 28 (archived in the sample).</div>`}</div></div>
+    <div style="display:flex;flex-direction:column;gap:16px"><div class="panel sec"><h3>Plan</h3><dl class="kv" style="margin:0"><dt>Networks</dt><dd>${nets(c.nets)}</dd><dt>Dates</dt><dd>${c.dates}</dd><dt>Budget</dt><dd>${c.budget}</dd><dt>${c.id==='c1'?'Follow goal':'Progress'}</dt><dd class="num">${c.id==='c1'?'212 / 500 · 42%':Math.round(c.prog*100)+'%'}</dd></dl></div>
+      <div class="panel sec"><h3>Views by post</h3>${posted.length?posted.map(p=>`<div class="hbar"><span class="nm">${esc(p.cap)}</span><span class="num">${fmt(p.views)}</span><div class="track"><i style="width:${p.views/mx*100}%"></i></div></div>`).join(''):`<div class="faint" style="font-size:13px">${c.old?'148k views across 20 reels.':'Results appear once posts go out.'}</div>`}</div></div></div>`;
+}
+
+/* 6 PRODUCTION (studio flow) */
+const STAGES=[
+  ['Idea','Social guild','social, content-strategy','From a campaign goal or a top post'],
+  ['Script','Copywriter','copywriting, social hooks','Hook in the first 3 seconds, one CTA'],
+  ['Storyboard','Director','commercial-production-pipeline','Frames + shot list. the owner signs off before any spend','gate'],
+  ['Shoot / generate','Generator','Higgsfield MCP, studio MCP (credit-capped)','Real footage first; generation only within the signed-off cap','spend'],
+  ['Edit','Editor','video-use, ffmpeg, openshorts (long video to shorts)','Cut to the music and the hook; 9:16 per network'],
+  ['Voice','Voice lead','performance-voice-conversion, lip-sync-and-gaze-qc','Only voices with recorded consent','gate'],
+  ['Captions','Editor','video-use subtitles, ffmpeg','Max 2 lines, 3-5 words a line'],
+  ['QC','QC reviewer','video-qc-reviewer','Frame-by-frame contact sheet, sync and logo checks','gate'],
+  ['To Posts','Producer','hands a draft to Posts','Still waits for your approval before it posts'],
+];
+const PRODS=[
+  {id:'p1',name:'Agent cuts a stream into 6 shorts, part 2',for:'Guild build-in-public',at:4,cap:'$0 (real footage)',who:'Editor'},
+  {id:'p2',name:'Generated vs real: spot the fake',for:'Openshorts clip test',at:2,cap:'$6 cap, waiting on storyboard sign-off',who:'Director',wait:true},
+  {id:'p3',name:'Kinetic type test #3',for:'No campaign',at:7,cap:'$0 (rendered in code)',who:'QC reviewer'},
+];
+function production(){
+  const stepper=a=>`<div class="pstep" aria-label="Stage ${a+1} of ${STAGES.length}: ${STAGES[a][0]}">${STAGES.map((st,i)=>`<i class="${i<a?'done':i===a?'now':''}"></i>`).join('')}</div>`;
+  return `<div class="ph"><div><div class="crumb">Guild / Social</div><h1>Studio</h1><p>How a post gets made: idea to script to footage to edit, voice, captions and QC, then into Posts as a draft. Run by the Studio guild.</p></div>
+    <button class="btn primary" data-act="newprod">${ic('plus',16)} New production</button></div>
+  <div class="sumrow"><span><b class="num">${PRODS.length}</b> in production (sample)</span><span><b>Credits this week</b> <span class="num">$0</span> of a <span class="num">$10</span> cap</span><span><b>Waiting on you</b> 1 storyboard sign-off</span></div>
+  <div class="panel list" style="margin-bottom:24px">${PRODS.map(p=>`<div class="row prodrow"><div style="min-width:0"><div class="cap">${p.name}</div><div class="meta" style="margin-top:4px;font-size:12px;color:var(--mute)">${p.for} · ${p.cap}</div>${stepper(p.at)}</div>
+    <div class="pnow"><span class="label">Now</span><b>${STAGES[p.at][0]}</b><span class="faint" style="font-size:12px">${p.who}</span>${p.wait?'<button class="btn sm primary" data-act="signoff">Review storyboard</button>':''}</div></div>`).join('')}</div>
+  <div class="group-h"><span class="label">The flow, stage by stage</span></div>
+  <div class="panel list">${STAGES.map((st,i)=>`<div class="row stagerow"><span class="num faint">${String(i+1).padStart(2,'0')}</span><div style="min-width:0"><b>${st[0]}</b> <span class="faint" style="font-size:12px">· ${st[1]}</span><div style="font-size:13px;color:var(--mute);margin-top:2px">${st[3]}</div></div><code class="tools">${st[2]}</code>${st[4]==='gate'?'<span class="chip s-approval nodot">Your OK</span>':st[4]==='spend'?'<span class="chip s-approval nodot">Credits</span>':'<span></span>'}</div>`).join('')}</div>`;
+}
+/* 5 SKILLS */
+const SKILLS=[
+  ['Marketing',[
+    ['social','Write and plan posts per network; repurpose one idea across platforms','free','Sonnet 5.5 side lane'],
+    ['ad-creative','Generate headline and copy variations for paid ads','free','Sonnet 5.5 side lane'],
+    ['ads','Plan paid campaigns, budgets and targeting on Meta and others','free','Opus 5.5, Fable gates any spend'],
+    ['copywriting','Captions, hooks and landing-page copy','free','Sonnet 5.5 side lane'],
+    ['content-strategy','Pick pillars and a posting calendar','free','Opus 5.5 project tab'],
+    ['marketing-ideas','A shortlist of growth ideas that fit the account','free','Sonnet 5.5 side lane'],
+    ['launch','Sequence a launch: teasers, launch day, follow-up','free','Opus 5.5 project tab'],
+  ]],
+  ['Video',[
+    ['openshorts','Clip a long video into shorts and publish them','free','Opus 5.5, publish waits for your approval'],
+    ['video-use','Edit real footage by conversation: cut, grade, subtitles','free','Opus 5.5 project tab'],
+    ['higgsfield','Generate video and images; credits cost money','paid','Opus 5.5, storyboard sign-off + credit cap first'],
+    ['hyperframes','Motion videos and animated explainers from HTML','free','Opus 5.5 project tab'],
+    ['remotion','Programmatic React video renders','free','Opus 5.5 project tab'],
+    ['kinetic-type-physics','Kinetic typography clips with physics motion','free','Sonnet 5.5 side lane'],
+  ]],
+];
+function skills(){
+  const q=S.skq.toLowerCase();
+  return `<div class="ph"><div><div class="crumb">Guild / Social</div><h1>Skills</h1><p>Marketing and video skills already on the box. Run hands the job to an agent; nothing runs from the mockup.</p></div>
+    <label class="search">${ic('search',16)}<input id="skq" placeholder="Filter skills" value="${esc(S.skq)}" aria-label="Filter skills"></label></div>
+  <div id="sklist">${SKILLS.map(([g,rows])=>{const r=rows.filter(s=>(s[0]+s[1]).toLowerCase().includes(q));return r.length?`<div class="group-h"><span class="label">${g}</span><span class="faint num" style="font-size:12px">${r.length}</span></div>
+    <div class="panel list">${r.map(s=>`<div class="row skrow"><code>${s[0]}</code><span class="use">${s[1]}</span><span class="cost">${s[2]==='paid'?'<span class="chip s-approval nodot">Credits cost money</span>':'<span class="chip nodot">No spend</span>'}</span><button class="btn sm" data-act="run" data-s="${s[0]}">${ic('play',13)} Run</button></div>`).join('')}</div>`:''}).join('')||'<div class="note">No skill matches that filter.</div>'}</div>`;
+}
+function runSheet(name){
+  const s=SKILLS.flatMap(g=>g[1]).find(x=>x[0]===name);
+  sheet(`Run ${name}`,s[1],`
+    <dl class="kv"><dt>Agent</dt><dd>${s[3]}</dd><dt>Model</dt><dd>${s[3].startsWith('Sonnet')?'Sonnet 5.5, high effort':'Opus 5.5, high effort'}</dd><dt>Checked by</dt><dd>Fable 5.2 before anything is sent, posted or spent</dd><dt>Cost</dt><dd>${s[2]==='paid'?'Uses Higgsfield credits. Needs a dollar cap from you first.':'No spend'}</dd></dl>
+    <div class="field"><label class="label" for="brief">Brief for the agent</label><textarea id="brief" placeholder="e.g. Turn Tuesday's stream into 5 TikToks for the build-in-public campaign"></textarea></div>
+    <div class="callout"><b>Not wired in the mockup.</b> In the real build this opens a job on the agent board and results land back in Posts as drafts.</div>`,
+    `<button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="fakerun" data-s="${name}">Queue job (mock)</button>`);
+}
+
+/* sheet + events */
+function sheet(t,sub,body,foot){
+  document.getElementById('sheet').innerHTML=`<div class="sh-h"><div><h2>${t}</h2><p>${sub}</p></div><button class="btn ghost sm" data-act="close" aria-label="Close">${ic('x',16)}</button></div><div class="sh-b">${body}</div><div class="sh-f">${foot}</div>`;
+  document.getElementById('sheetRoot').className='open';
+}
+const close=()=>document.getElementById('sheetRoot').className='';
+let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+document.addEventListener('click',e=>{
+  const tb=e.target.closest('[data-tab]'); if(tb){S.tab=tb.dataset.tab;S.camp=null;history.replaceState(null,'','#'+S.tab);render();scrollTo(0,0);return}
+  const a=e.target.closest('[data-act]'); if(!a)return; const d=a.dataset;
+  ({
+    close, connect:()=>connectSheet(d.k), post:()=>postSheet(+d.id), compose:composeSheet,
+    setst:()=>{const p=S.posts.find(x=>x.id===+d.id);p.status=d.st;render();postSheet(p.id);toast(d.st==='scheduled'?'Approved and scheduled (mock)':`Moved to ${ST[d.st]}`)},
+    picknet:()=>{const n=S.draft.nets,i=n.indexOf(d.k);i<0?n.push(d.k):n.length>1&&n.splice(i,1);document.querySelectorAll('#np button').forEach(b=>b.setAttribute('aria-pressed',n.includes(b.dataset.k)))},
+    picktype:()=>{S.draft.type=d.t;document.querySelectorAll('#fmt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===d.t))},
+    savedraft:()=>{const cap=document.getElementById('cap').value.trim();if(!cap){document.getElementById('cap').focus();toast('Add a caption first');return}
+      S.posts.push({id:S.nextId++,type:S.draft.type,nets:[...S.draft.nets],day:+document.getElementById('when').value,time:document.getElementById('time').value||'18:00',status:'draft',camp:null,cap});
+      close();S.tab='posts';render();toast('Saved as draft')},
+    net:()=>{S.net=d.k;render()}, camp:()=>{S.camp=d.id||null;render();scrollTo(0,0)},
+    review:()=>{const p=S.posts.find(p=>p.status==='approval');if(p)postSheet(p.id)},
+    signoff:()=>sheet('Storyboard sign-off','Generated vs real: spot the fake',`<div class="steps">${['Brief','Storyboard','Generate','Edit','QC'].map((x,i)=>`<span class="${i<=1?'on':''}">${x}</span>`).join('')}</div>
+      <dl class="kv"><dt>Frames</dt><dd>6 frames, 2 generated shots, 4 real</dd><dt>Model</dt><dd>Higgsfield image-to-video (routed by higgsfield-production-routing)</dd><dt>Credit cap</dt><dd class="num">$6.00 for this piece</dd><dt>Voice</dt><dd>the owner's own voice, no clone</dd></dl>
+      <div class="callout"><b>Nothing is generated until you sign off.</b> The cap stops the job; going over needs a new OK.</div>`,`<button class="btn" data-act="close">Send back</button><button class="btn primary" data-act="close">Sign off, cap $6</button>`),
+    newprod:()=>sheet('New production','From an idea or a campaign',`<div class="callout"><b>Not wired in the mockup.</b> The real form takes the idea, the campaign, real footage or a generation budget, and whose voice. The Studio guild drafts the script and storyboard for your sign-off.</div>`,`<button class="btn primary" data-act="close">Close</button>`),
+    newcamp:()=>sheet('New campaign','Goal, networks, dates and budget',`<div class="callout"><b>Not wired in the mockup.</b> The real form takes a goal, networks, dates, and a budget: $0 organic, or a Meta Ads amount that waits for your OK.</div>`,`<button class="btn primary" data-act="close">Close</button>`),
+    run:()=>runSheet(d.s), fakerun:()=>{close();toast(`${d.s}: nothing queued, mockup only`)},
+  })[d.act]?.();
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='cap')document.getElementById('cc').textContent=`${e.target.value.length} / 2200`;
+  if(e.target.id==='skq'){S.skq=e.target.value;const pos=e.target.selectionStart;render();const i=document.getElementById('skq');i.focus();i.setSelectionRange(pos,pos)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+function fromHash(){const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)){S.tab=h;S.camp=null;close();document.getElementById('toast').classList.remove('on');render()}}
+addEventListener('hashchange',fromHash);
+render();fromHash();
+</script>
+</body>
+</html>

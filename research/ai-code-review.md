@@ -1,0 +1,80 @@
+# AI code review loops: what works, what is noise
+
+Research for the council design. Accessed 2026-11-30. Docs pages without a printed date are marked "accessed 2026-11-30". Vendor numbers are labelled "vendor claim".
+
+## 1. How the main tools review
+
+**CodeRabbit.** Reads the PR, runs bundled linters and scanners (ESLint, Ruff, Semgrep, Gitleaks, Trivy and others), and posts inline comments. Config lives in `.coderabbit.yaml`. Key knobs: `reviews.profile` (`quiet`, `chill` default, `assertive`), `path_instructions` (per-folder rules, up to 20,000 characters), `auto_review` (re-review each push, skip drafts, limit by branch or label), and `auto_approvals` (requests changes on blocking findings, approves once threads are resolved and risk limits are met). Source: [config reference](https://docs.coderabbit.ai/reference/configuration), accessed 2026-11-30.
+- Commands: `review` is incremental (only new commits), `full review` redoes everything, `resolve` closes its threads, `approve` can approve if auto-approvals are on and "doesn't bypass approval risk limits". Source: [review commands](https://docs.coderabbit.ai/reference/review-commands), accessed 2026-11-30.
+- Learnings: it keeps preferences you state in PR chat, applies them in later reviews, and admins can delay or reject new learnings for 0 to 30 days (`approval_delay`). Docs say learnings are for small preferences; formal standards belong in instructions. Source: [learnings](https://docs.coderabbit.ai/guides/learnings), accessed 2026-11-30.
+
+**GitHub Copilot code review.** Effort levels Lite, Balanced (default), Max. Docs say it "is not guaranteed to spot all problems". It reviews once unless set to review every push. By default its reviews do not count toward required approvals; an admin can enable that, and new commits dismiss its approval. It excludes dependency files such as package.json. Reads `.github/copilot-instructions.md`, path instruction files and `AGENTS.md` from the PR head branch. Source: [Copilot code review](https://docs.github.com/en/copilot/concepts/agents/code-review), accessed 2026-11-30.
+
+**Sourcery.** Re-reviews after every commit, resolves its own threads when fixed, and caps automatic re-reviews at five per PR (then the check shows "Skipped" until someone comments `@sourcery-ai review`). It has a status check that "never blocks a merge by itself" and an optional approve toggle. Source: [Anatomy of a review](https://docs.sourcery.ai/reviews/anatomy-of-a-review/), accessed 2026-11-30.
+
+**Qodo / PR-Agent.** Learns from accepted suggestions: monthly it builds a repo "best practices" file from them and labels suggestions that use it. This rests on a search listing of the docs ([auto best practices](https://qodo-merge-docs.qodo.ai/core-abilities/auto_best_practices), accessed 2026-11-30); I did not open the page, it now redirects, and Qodo says the v1 docs are being sunset. Treat it as unverified and not used in the conclusions below.
+
+**Greptile and Graphite (Diamond).** Greptile's own docs pages would not load without login, so I could not verify its config. Graphite says the Diamond name was retired on 2025-10-08 and the reviewer now sits under "Graphite Agent" (reported in a search listing, not opened). Graphite's engineering talk describes grading comments with LLMs and using upvote and downvote reactions as a quality signal ([AI Engineer talk](https://ai.engineer/talks/ai-powered-entomology-lessons-from-millions-of-ai-code-reviews), accessed 2026-11-30).
+
+## 2. Measured precision, false positives, bugs caught
+
+There is no standard benchmark. Qodo says so itself and warns that public tests differ in ground truth and scoring ([Qodo glossary](https://www.qodo.ai/glossary/what-is-ai-code-review-benchmarks/), accessed 2026-11-30, a vendor).
+
+- **Greptile benchmark, July 2025 (vendor claim, page does not say who ran it).** 50 bug-fix PRs, 10 each from Sentry, Cal.com, Grafana, Keycloak, Discourse; bug re-introduced; default settings; a catch needed a line-level comment. Catch rates: Greptile 82%, Bugbot 58%, Copilot 54%, CodeRabbit 44%, Graphite 6%. False positives were not scored. One run per tool, one month. Source: [greptile.com/benchmarks](https://greptile.com/benchmarks), July 2025. The same page's Copilot per-repo figures sum to 52%, not 54%.
+- **Other rankings disagree.** Each was opened at its own page this session:
+  - **Augment (vendor-run, its own product ranked first):** 50 PRs from the same five repos, with Augment's own corrected answer key. CodeRabbit 36% precision, 43% recall, 39% F-score; Copilot 20%, 34%, 25%. The page is internally inconsistent (chart shows Augment recall about 57%, table 55%). Published 2025-12-11, updated 2026-06-18. [Augment post](https://www.augmentcode.com/blog/we-benchmarked-7-ai-code-review-tools-on-real-world-prs-here-are-the-results), accessed 2026-11-30. (An earlier draft of this note gave 35%/45% and 20%/35% from a search summary; those were wrong.)
+  - **AIMultiple RevEval (third party):** 309 PRs (289 from seven repos, 20 from eight MCP servers), default settings, November 2025 product versions, GPT-5 as judge checked by 10 developers on 35 PRs. Share of PRs where each tool scored highest: CodeRabbit 50.8%, Greptile 22.3%, Copilot 17.8%, Cursor Bugbot 9.1%. This is a win share, not precision. [AIMultiple](https://aimultiple.com/ai-code-review-tools), accessed 2026-11-30.
+  - **GitHub ReviewBench:** [GitHub's post](https://github.blog/ai-and-ml/github-copilot/reviewbench-an-open-benchmark-for-ai-code-review/) (dated 2026-10-05, opened) compares no other vendor and gives no F1 for Copilot; it reports only relative changes from Copilot's own A/B test. The "Copilot first at 40.1% F1" figure came only from a search summary of third-party pages (The New Stack returned HTTP 403), so it is removed from the conclusions.
+- **Graphite "less than 3%" noisy or unhelpful comments** is a vendor claim. The [Graphite guide](https://graphite.com/guides/effectiveness-and-limitations-of-ai-code-review) (opened 2026-11-30) states it with no definition of "noisy", no sample and no method. The "52% acceptance" figure is not on that page, so it is dropped.
+- **Google's AutoCommenter (peer-reviewed, a narrower task: coding-practice comments).** Useful ratio plateaued near 54% after launch, rose to 66% (developer feedback) and 74% (rater study) after suppressing links that were not actionable. Resolution rate about 40%. Only about 10% of comments got explicit feedback. The team lifted the confidence threshold and per-rule thresholds to keep volume low (comments on 1.3% of changed files after filtering). Source: [arXiv 2405.13565](https://arxiv.org/html/2405.13565v1), May 2024.
+- **Independent field study, July 2026.** 54,791 review comments from Copilot, Cursor, Codex, Devin and Claude across 342 Python repos. Strongest predictor of a comment being acted on: it contains an inline code suggestion. Long, complex comments get ignored. Most common reasons for unresolved comments: the suggestion was wrong, or it contradicted an intentional design choice. Source: [arXiv 2607.21997](https://arxiv.org/abs/2607.21997), submitted 2026-07-24. Read at abstract level only; the abstract gives no per-tool resolution rates (it says they "vary considerably"; Copilot is 72.9% of all resolved comments, which is a share of resolved comments, not Copilot's own rate).
+
+Plain reading: in the vendor tests above, catch rates ran from 6% to 82% of seeded bugs depending on tool and who ran the test (Greptile's table: 6% to 82%; Augment's and AIMultiple's rankings put the tools in a different order). Google's own comment bot, a narrower tool, had about 54% of comments rated useful before filtering and about 40% resolved. The only measure for commercial tools on how many comments get acted on is the July 2026 field study, and I read only its abstract, so I have no per-tool rate. My reading, not a sourced figure: expect about half or fewer of comments to be acted on. Nobody publishes a trustworthy independent false-positive rate for the commercial tools.
+
+## 3. Closing the loop: fix, re-review, cap
+
+- CodeRabbit: incremental re-review per push, resolve and approve commands, auto-approval gated by risk limits, and an `auto_pause_after_reviewed_commits` option that stops automatic reviews after N reviewed commits ([config](https://docs.coderabbit.ai/reference/configuration)).
+- Sourcery: re-review each commit, self-resolves fixed threads, hard cap of five automatic re-reviews ([docs](https://docs.sourcery.ai/reviews/anatomy-of-a-review/)).
+- Copilot: reviews once unless told otherwise; approval is dropped on any new push ([docs](https://docs.github.com/en/copilot/concepts/agents/code-review)).
+- GitHub's auto-merge page notes Copilot "Agent Merge" can fix failed workflows and merge conflicts, but auto-merge "still waits for every merge requirement" ([docs](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/automatically-merging-a-pull-request), accessed 2026-11-30).
+- Pattern across vendors: re-review is incremental, there is a cap on rounds, and approval resets on new commits. I found no vendor publishing data on how many fix rounds converge.
+
+## 4. Small PRs: the evidence
+
+- **Google (ICSE-SEIP 2018, 9 million reviewed changes):** median change is 24 lines; about 90% touch fewer than 10 files; median one reviewer; first feedback in under an hour for small changes versus about 5 hours for very large ones. The authors say these speeds "could only be enabled by smaller changes". Source: [Sadowski et al., Modern Code Review at Google](https://sback.it/publications/icse2018seip.pdf), 2018.
+- **Google's reviewer guide:** about 100 lines is reasonable, about 1,000 usually too large; small changes are reviewed "more quickly and thoroughly", less likely to add bugs, and "easier to roll back". Source: [eng-practices, small CLs](https://google.github.io/eng-practices/review/developer/small-cls.html), accessed 2026-11-30.
+- **SmartBear / Cisco:** review 200 to 400 lines at a time; defect detection falls beyond that; keep under about 500 lines per hour. This is an old study of human reviewers, so treat as directional for AI. Source: [SmartBear](https://smartbear.com/learn/code-review/best-practices-for-peer-code-review/), accessed 2026-11-30 (page cites a study of a Cisco team; the page shows no study date and I did not read the original).
+- **DORA:** working in small batches predicts delivery performance and, per DORA's 2025 research, amplifies the benefit of AI adoption. No figures on the page. Source: [dora.dev](https://dora.dev/capabilities/working-in-small-batches/), updated 2025-12-08. DORA's 2025 headline is that AI "is an amplifier" of existing strengths and weaknesses ([dora.dev 2025 report](https://dora.dev/research/2025/dora-report/), 2025); Google's launch post links AI to higher throughput but does not state a stability number ([blog](https://blog.google/technology/developers/dora-report-2025/), 2025-09-23).
+
+## 5. Useful versus noise
+
+Evidence-backed signals:
+1. **Concrete and fixable beats long and vague.** Inline suggestions predict action; long comments do not (arXiv 2607.21997).
+2. **Silence has value.** Google raised thresholds so comments appear on about 1% of files rather than flooding every PR (arXiv 2405.13565).
+3. **Rules from the repo beat generic taste.** CodeRabbit path instructions, Copilot instruction files and Sourcery rules exist as features (docs above). That they exist because defaults are noisy is our reading; no source says so.
+4. **Intentional design is one of the most common reasons comments go unresolved.** The July 2026 field study lists it, with wrong suggestions, among the most common reasons (arXiv 2607.21997); I did not see a ranking against other causes. Telling the reviewer what is deliberate (AGENTS.md style files) is our proposal.
+5. **Linters and scanners inside the review** (CodeRabbit's tool list) give deterministic findings, cheaper than model opinions.
+
+## Searched for / not found / contradicting evidence
+
+- Searched: independent false-positive rates for CodeRabbit, Greptile, Copilot, Graphite. Not found. Only vendor-run or small third-party tests, with contradicting rankings (Greptile 82% on its own test; 44% for CodeRabbit there, but CodeRabbit first in AIMultiple's).
+- Greptile docs and Qodo's current docs could not be read; Greptile and Graphite claims rest on benchmark pages and search listings. Qodo's best-practices claim was not opened and is not used.
+- Could not open: The New Stack's ReviewBench article (HTTP 403). GitHub's own post has no cross-vendor ranking, so the "Copilot first at 40.1% F1" claim is unverified and excluded. Graphite's "52% acceptance" is not on the cited page and is excluded.
+- Not found: published data on how many AI-fix and re-review rounds converge, or on caps from a vendor beyond Sourcery's five.
+- Not found: a study showing small PRs reduce defects for AI-authored code. The small-PR evidence is for human review (Google, Cisco).
+- Contradiction: Cisco's 200 to 400 lines versus Google's roughly 100 lines. Different eras and tooling; both say smaller is better.
+- DORA's 2025 page gave no instability figure; secondary sites claim AI raises instability, which I could not confirm in a primary source.
+- Meta and Atlassian AI review studies: searched, none found.
+
+## What this means for the council
+
+1. **Code reviewer seat is a gate on tests plus a second opinion, not the proof.** Best measured catch rate on seeded bugs is about 80% (Greptile's own test, vendor claim) and about 40% for the same tool class elsewhere (Augment's own test, vendor claim). Never let it be the only protection for a risky change.
+2. **Cap the PR at about 100 changed lines and under 10 files** for auto-merge eligibility. The 100-line figure is from Google's reviewer guide ("usually a reasonable size"; no hard rule stated); the 10-file limit is our proposal, loosely based on the descriptive figure that about 90% of Google changes touch fewer than 10 files. Bigger PRs get split or go to the human lane.
+3. **Cap the loop (our proposal).** Max 3 review-and-fix rounds per PR; no source supports 3 specifically (Sourcery uses 5, no published convergence data). On round 3 with open blocking comments, label `needs-human`, do not merge.
+4. **Incremental re-review only**, and an approval is void on any new commit (Copilot behaviour). The Merger checks that the approval SHA equals the head SHA.
+5. **Only blocking-severity findings stop a merge.** Nits are logged, not fixed in-loop. Use a quiet profile; ask for inline suggestions with one-line reasons.
+6. **Feed the reviewer the repo's rules and "this is deliberate" notes** (AGENTS.md, path instructions). Review them weekly; learnings with an approval delay so one bad chat does not become policy.
+7. **Run deterministic scanners first** (lint, types, secret scan, Semgrep). A model finding without a failing test or a cited line is advisory only.
+8. **Measure our own precision.** Log every comment as fixed, dismissed with reason, or ignored. If less than about 40% are acted on over a week, tighten the profile. The 40% trigger is our proposal; Google's 54% to 74% useful-comment range (a different measure) is only a loose yardstick.
+9. **Risk-tier proposal.** Tier 0 (docs, copy, comments, tests only): reviewer pass, auto-merge. Tier 1 (UI and logic in client sites, under 100 lines, no data or auth touched): reviewer pass plus tests plus canary, auto-merge. Tier 2 (internal tools with data writes, dependencies, config, iOS): reviewer plus second seat, auto-merge only with feature flag or off-peak window. Tier 3 (payments, sends, legal text, auth, secrets, migrations, infra, CI config, the reviewer's own config): never auto-merge; second-seat check, daily cap, digest, and a human.
+10. **Reviewer config is itself Tier 3.** Changes to review rules, branch protection or the reviewer prompt must not be reviewable and mergeable by the same pipeline.

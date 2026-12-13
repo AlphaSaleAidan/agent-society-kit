@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agent Society flow — n8n map</title>
+<style>
+  :root { --bg:#f2f2f4; --dot:#c9c9cf; --ink:#2b2b33; --mute:#7a7a85; --line:#9a9aa6; --card:#fff; --bd:#d4d4dc;
+          --brand:#ea4b71; --ok:#3a9b5f; --no:#d8543f; --gold:#c58a1b; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+    font:14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; overflow:hidden; }
+  header { position:fixed; inset:0 0 auto 0; z-index:5; display:flex; align-items:center; gap:12px;
+    padding:10px 14px; padding-top:max(10px, env(safe-area-inset-top)); background:#fff; border-bottom:1px solid var(--bd); }
+  header h1 { font-size:15px; margin:0; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  header .sub { color:var(--mute); font-size:12px; }
+  header .sp { flex:1; }
+  button svg, a.btn svg { flex-shrink:0; }
+  button, a.btn { font:inherit; font-size:13px; border:1px solid var(--bd); background:#fff; color:var(--ink);
+    border-radius:6px; padding:6px 10px; cursor:pointer; text-decoration:none; white-space:nowrap; min-height:34px;
+    display:inline-flex; align-items:center; gap:6px; }
+  button.primary { background:var(--brand); border-color:var(--brand); color:#fff; }
+  #jump { position:fixed; z-index:5; left:0; right:0; top:57px; display:flex; gap:6px; align-items:center; padding:7px 14px;
+    overflow-x:auto; background:#fafafb; border-bottom:1px solid var(--bd); scrollbar-width:none; }
+  #jump span { font-size:12px; color:var(--mute); white-space:nowrap; }
+  #jump button { min-height:30px; padding:4px 10px; font-size:12.5px; border-radius:15px; }
+  #jump button.on { border-color:var(--brand); color:var(--brand); }
+  #wrap { position:fixed; inset:0; top:103px; touch-action:none; cursor:grab;
+    background-image:radial-gradient(var(--dot) 1px, transparent 1px); background-size:20px 20px; }
+  #wrap.drag { cursor:grabbing; }
+  #svg { width:100%; height:100%; display:block; }
+  .edge { fill:none; stroke:var(--line); stroke-width:2; }
+  .edge.back { stroke:#b98fd6; }
+  .edge.no { stroke:var(--no); }
+  .edge.forbid { stroke:var(--no); stroke-dasharray:7 6; stroke-width:2; opacity:.85; }
+  .elabel { font-size:11px; fill:var(--mute); paint-order:stroke; stroke:var(--bg); stroke-width:4px; }
+  .elabel.forbid { fill:var(--no); font-weight:600; }
+  .node rect.box { fill:var(--card); stroke:var(--bd); stroke-width:2; }
+  .node:hover rect.box, .node.sel rect.box { stroke:var(--brand); }
+  .node.trigger rect.box { rx:30; }
+  .node .ico { color:var(--ink); }
+  .node.check .ico { color:var(--gold); }
+  .node.trigger .ico { color:var(--brand); }
+  .node.guild .ico { color:#4b6fd6; }
+  .node.rsi .ico { color:#8a54c9; }
+  .node .name { font-size:13px; font-weight:600; fill:var(--ink); }
+  .node .kind { font-size:11px; fill:var(--mute); }
+  .node .bolt { fill:var(--brand); }
+  .port { fill:#fff; stroke:var(--line); stroke-width:1.5; }
+  .plabel { font-size:11px; font-weight:600; }
+  .sticky rect { stroke-width:1; }
+  .sticky .t { font-size:15px; font-weight:700; fill:var(--ink); }
+  .sticky .d { font-size:12px; fill:#4a4a52; }
+  #panel { position:fixed; z-index:6; right:14px; bottom:14px; width:min(380px, calc(100% - 28px));
+    background:#fff; border:1px solid var(--bd); border-radius:10px; box-shadow:0 8px 30px rgba(0,0,0,.12);
+    padding:14px 16px; transform:translateY(16px); opacity:0; pointer-events:none; transition:transform .18s ease-out, opacity .18s ease-out; }
+  #panel.on { transform:none; opacity:1; pointer-events:auto; }
+  #panel h2 { margin:0 0 4px; font-size:16px; }
+  #panel .k { font-size:12px; color:var(--mute); margin-bottom:8px; }
+  #panel dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:6px 10px; }
+  #panel dt { font-weight:600; font-size:12px; color:var(--mute); padding-top:1px; }
+  #panel dd { margin:0; }
+  #panel .x { position:absolute; right:8px; top:8px; border:0; min-height:30px; }
+  #panel .ban { margin-top:10px; padding:8px 10px; border-radius:6px; background:#fdecea; color:#9b2c1d; font-size:12.5px; }
+  #legend { position:fixed; z-index:4; left:14px; bottom:14px; background:#fff; border:1px solid var(--bd);
+    border-radius:10px; padding:10px 12px; font-size:12px; display:grid; gap:5px; }
+  #legend span { display:flex; align-items:center; gap:8px; }
+  #lanes { display:grid; grid-template-columns:auto auto; gap:4px 12px; margin-top:4px; padding-top:6px; border-top:1px solid var(--bd); }
+  #lanes b { display:inline-block; width:10px; height:10px; border-radius:3px; }
+  #legend i { width:26px; height:0; border-top:2px solid var(--line); display:inline-block; }
+  #toast { position:fixed; z-index:7; left:50%; top:70px; transform:translateX(-50%); background:var(--ink); color:#fff;
+    padding:8px 12px; border-radius:6px; font-size:13px; opacity:0; transition:opacity .2s; pointer-events:none; }
+  @media (max-width:700px) {
+    header .sub, header .hide-sm { display:none; }
+    #legend { display:none; }
+    #panel { left:10px; right:10px; bottom:10px; width:auto; }
+  }
+  @media (prefers-reduced-motion:reduce) { #panel { transition:none; } }
+  .node.off { opacity: .28; } .edge.off { opacity: .18; }
+</style>
+</head>
+<body>
+<header>
+  <div style="min-width:0">
+    <h1>Agent Society flow: one job from ask to live</h1>
+    <div class="sub"><a href="../" style="color:inherit">Back to the town</a> · n8n workflow · drag to pan, pinch or scroll to zoom, tap a seat · <b>bright: what this kit runs</b>, faded: the full Agent Society</div>
+  </div>
+  <div class="sp"></div>
+  <button id="fit" aria-label="Fit to screen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="hide-sm">Fit</span></button>
+  <button id="copy" class="primary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg>Copy n8n JSON</button>
+  <a class="btn hide-sm" href="council-flow.json" download>Download</a>
+</header>
+<nav id="jump" aria-label="Jump to lane"><span>Jump to</span>
+  <button data-n="Owner asks">Ask</button><button data-n="High-value task?">Competition</button><button data-n="Grader">Grade + review</button>
+  <button data-n="Rust Rewriter">Rust + merge</button><button data-n="Healthy on live?">Live</button><button data-n="Sheriff">Law</button>
+  <button data-n="RSI Engineer">RSI</button><button data-n="Monitor">Watchers</button>
+  <button data-n="Website type?">Website</button><button data-n="Tool type?">Tools</button><button data-n="Social screen?">Social</button><button data-n="Exception type?">Exceptions</button>
+  <button data-n="Intel: Tool Lab">Intel</button><button data-n="Breach or hole found?">Security</button><button data-fit>Whole map</button></nav>
+<div id="wrap"><svg id="svg"><g id="vp"></g></svg></div>
+<div id="legend">
+  <span><i></i>flow</span>
+  <span><i style="border-color:#b98fd6"></i>loop back</span>
+  <span><i style="border-color:var(--no)"></i>fail / no branch</span>
+  <span><i style="border-top-style:dashed;border-color:var(--no)"></i>RSI cannot touch</span>
+  <div id="lanes"></div>
+</div>
+<div id="panel" role="dialog" aria-live="polite"><button class="x" id="close" aria-label="Close">✕</button><div id="pbody"></div></div>
+<div id="toast"></div>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const W = 190, H = 76;   // node box
+const vp = document.getElementById('vp'), svg = document.getElementById('svg'), wrap = document.getElementById('wrap');
+const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const ICON = {
+  trigger: 'M13 2 4 14h7l-1 8 9-12h-7z',
+  check: 'M12 3 21 12 12 21 3 12z',
+  guild: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z',
+  rsi: 'M21 12a9 9 0 1 1-3-6.7M21 4v5h-5',
+  wait: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+  website: 'M3 5h18v14H3zM3 9h18M7 7h.01',
+  tool: 'M4 17l6-6-6-6M12 19h8',
+  exception: 'M12 3 22 20H2zM12 10v4M12 17h.01',
+  intel: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  security: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  law: 'M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z',
+  seat: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+};
+let wf;
+fetch('council-flow.json').then(r => r.json()).then(j => { wf = j; draw(); focus('Owner asks', true); });   // opens readable at the start of the loop; 'Whole map' shows everything
+
+const LANE = { seat: ['#2b2b33', 'seat'], guild: ['#4b6fd6', 'guild agent'], website: ['#138a8a', 'website lane'], tool: ['#5f7a1e', 'tool lane'],
+  exception: ['#d9822b', 'exception path'], law: ['#a0522d', 'law'], rsi: ['#8a54c9', 'RSI'], intel: ['#2f6db5', 'intelligence'], security: ['#c0392b', 'homeland security'], social: ['#c2417a', 'social guild'] };
+const laneOf = n => parseNote(n.notes).Lane || 'seat';
+// icon follows the n8n node type first (trigger, if/switch, wait), then the lane
+function kindOf(n) {
+  if (n.type.endsWith('Trigger')) return 'trigger';
+  if (n.type.endsWith('.if') || n.type.endsWith('.switch')) return 'check';
+  if (n.type.endsWith('.wait')) return 'wait';
+  const l = laneOf(n); return ICON[l] ? l : 'seat';
+}
+const hOf = n => n.type.endsWith('.switch') ? Math.max(H, n.parameters.rules.values.length * 20 + 16) : H;
+function outLabels(n) {
+  if (n.type.endsWith('.if')) return ['true', 'false'];
+  if (n.type.endsWith('.switch')) return n.parameters.rules.values.map(v => v.outputKey);
+  return [''];
+}
+function parseNote(s = '') {
+  const o = {}; s.split('\n').forEach(l => { const m = l.match(/^(Does|Gets|Passes|Playbook|Cannot touch|Lane): (.*)$/); if (m) o[m[1]] = m[2]; });
+  return o;
+}
+
+// what this basic kit runs; everything else is the full Agent Society and is shown faded (kit glue)
+const KIT = new Set(['Owner asks', 'Intake Clerk', 'Leader', 'MD Writer', 'Guild by job type', 'Builder', 'Grader', 'Grade 8 or more?',
+  'Sloth Monitor', 'Lazy work found?', 'Sheriff', 'Law book', 'Technique change (failed grade)', 'Website playbook', 'Website type?',
+  'Marketing site guild', 'Ecommerce guild', 'Web app guild', 'Landing + CRO guild', 'Tool playbook', 'Tool type?', 'MCP server guild',
+  'CLI / script guild', 'Browser automation guild', 'n8n automation guild', 'SEO guild', 'Design / UI guild', 'Video guild',
+  'Phone / Vapi guild', 'Data guild', 'Rust guild', 'Weekly RSI cycle', 'RSI Analyst', 'RSI Engineer', 'RSI Examiner',
+  'Better on frozen benchmark?', 'Discard upgrade', 'Auto-rollback']);
+const off = name => !KIT.has(name);
+function draw() {
+  document.getElementById('lanes').innerHTML = Object.values(LANE).map(([c, t]) => `<span><b style="background:${c}"></b>${t}</span>`).join('');
+  const byName = Object.fromEntries(wf.nodes.map(n => [n.name, n]));
+  const gSt = el('g', {}, vp), gE = el('g', {}, vp), gN = el('g', {}, vp);
+  const stickyColors = { 2: ['#fdeceb', '#f2c0bb'], 3: ['#fdf3e1', '#f0d7a8'], 4: ['#fdf0e3', '#f1cfa5'], 5: ['#e8f0fb', '#bcd0ee'], 6: ['#f3ebfb', '#d6c2ee'], 7: ['#e7f4f2', '#b6dcd6'] };
+  for (const n of wf.nodes.filter(n => n.type.endsWith('stickyNote'))) {
+    const [x, y] = n.position, p = n.parameters, [f, s] = stickyColors[p.color] || ['#fff8d6', '#eadf9e'];
+    const g = el('g', { class: 'sticky' }, gSt);
+    el('rect', { x, y, width: p.width, height: p.height, rx: 8, fill: f, stroke: s }, g);
+    const [title, ...rest] = p.content.split('\n');
+    el('text', { x: x + 16, y: y + 28, class: 't' }, g).textContent = title.replace(/^#+\s*/, '');
+    el('text', { x: x + 16, y: y + 48, class: 'd' }, g).textContent = rest.join(' ');
+  }
+  const outPort = (n, i, k) => [n.position[0] + W, n.position[1] + hOf(n) / 2 + (k > 1 ? (i - (k - 1) / 2) * Math.min(20, (hOf(n) - 16) / (k - 1)) : 0)];
+  const inPort = n => [n.position[0], n.position[1] + hOf(n) / 2];
+  for (const [from, c] of Object.entries(wf.connections)) {
+    const a = byName[from], labels = outLabels(a);
+    c.main.forEach((targets, i) => targets.forEach(t => {
+      const b = byName[t.node], [x1, y1] = outPort(a, i, labels.length), [x2, y2] = inPort(b);
+      let d, cls = 'edge' + (off(from) || off(t.node) ? ' off' : '');
+      if (x2 > x1 + 20) { const dx = Math.max(40, (x2 - x1) / 2); d = `M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`; }
+      else if (y1 < y2 - 20) { // loop back from above: climb over the source row, come down into the target
+        const top = y1 - 45;
+        d = `M${x1},${y1} C${x1 + 80},${y1} ${x1 + 80},${top} ${x1},${top} L${x2},${top} C${x2 - 80},${top} ${x2 - 80},${y2} ${x2},${y2}`;
+        cls += ' back';
+      }
+      else { // loop back: go out, drop below, come back in
+        const low = Math.max(y1, y2) + H + 30;
+        d = `M${x1},${y1} C${x1 + 80},${y1} ${x1 + 80},${low} ${x1},${low} L${x2},${low} C${x2 - 80},${low} ${x2 - 80},${y2} ${x2},${y2}`;
+        cls += ' back';
+      }
+      const badWhenTrue = a.type.endsWith('.if') && /Lazy|Over a cap|appeals|Breach/.test(a.name);   // gates where "true" is the failure
+      if (labels[i] === (badWhenTrue ? 'true' : 'false')) cls += ' no';
+      el('path', { d, class: cls }, gE);
+      el('path', { d: `M${x2 - 8},${y2 - 5} L${x2},${y2} L${x2 - 8},${y2 + 5}`, class: cls.replace(' back', '') + '', style: 'fill:none' }, gE);
+    }));
+  }
+  // "cannot touch" lines, read from the node notes
+  for (const n of wf.nodes) {
+    const ct = parseNote(n.notes)['Cannot touch']; if (!ct) continue;
+    ct.split(/,\s*/).forEach(name => {
+      const b = byName[name]; if (!b) return;
+      // arc over the top so it never sits on a flow edge
+      const x1 = n.position[0] + W / 2, y1 = n.position[1], x2 = b.position[0] + W / 2, y2 = b.position[1] + (b.position[1] < y1 ? H : 0);
+      const cx = (x1 + x2) / 2, cy = Math.min(y1, y2) - 90;
+      el('path', { d: `M${x1},${y1} Q${cx},${cy} ${x2},${y2}`, class: 'edge forbid' }, gE);
+      el('text', { x: (x1 + 2 * cx + x2) / 4 + 6, y: (y1 + 2 * cy + y2) / 4 - 4, class: 'elabel forbid' }, gE).textContent = 'cannot touch';
+    });
+  }
+  for (const n of wf.nodes.filter(n => !n.type.endsWith('stickyNote'))) {
+    const k = kindOf(n), [x, y] = n.position, labels = outLabels(n), h = hOf(n), [col, laneName] = LANE[laneOf(n)] || LANE.seat;
+    const g = el('g', { class: `node ${k}${off(n.name) ? ' off' : ''}`, transform: `translate(${x},${y})`, tabindex: 0, role: 'button', 'aria-label': n.name }, gN);
+    el('rect', { class: 'box', width: W, height: h, rx: k === 'trigger' ? 30 : 10 }, g);
+    if (k !== 'trigger') el('rect', { x: 1, y: 8, width: 4, height: h - 16, rx: 2, fill: col }, g);   // lane colour bar
+    const dy = (h - H) / 2;   // centre the text block in tall switch nodes
+    const ig = el('g', { class: 'ico', transform: `translate(14,${26 + dy})`, style: k === 'check' || k === 'trigger' ? '' : `color:${col}` }, g);
+    el('path', { d: ICON[k], fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, ig);
+    const words = n.name.split(' '); let l1 = '', l2 = '';
+    for (const w of words) (l1.length + w.length < 17 && !l2 ? (l1 += (l1 ? ' ' : '') + w) : (l2 += (l2 ? ' ' : '') + w));
+    el('text', { x: 46, y: (l2 ? 34 : 42) + dy, class: 'name' }, g).textContent = l1;
+    if (l2) el('text', { x: 46, y: 51 + dy, class: 'name' }, g).textContent = l2.length > 18 ? l2.slice(0, 17) + '…' : l2;
+    const typ = k === 'trigger' ? 'trigger' : k === 'check' ? (n.type.endsWith('.switch') ? 'switch' : 'if') : k === 'wait' ? 'wait' : '';
+    el('text', { x: 46, y: (l2 ? 67 : 60) + dy, class: 'kind' }, g).textContent = typ ? `${typ} · ${laneName}` : laneName;
+    if (k !== 'trigger') el('circle', { cx: 0, cy: h / 2, r: 5, class: 'port' }, g);
+    labels.forEach((lab, i) => {
+      const [, py] = outPort(n, i, labels.length);
+      el('circle', { cx: W, cy: py - y, r: 5, class: 'port' }, g);
+      if (lab) el('text', { x: W + 9, y: py - y - 5, class: 'plabel elabel', fill: lab === 'false' ? 'var(--no)' : lab === 'true' ? 'var(--ok)' : 'var(--mute)', style: `fill:${lab === 'false' ? 'var(--no)' : lab === 'true' ? 'var(--ok)' : 'var(--mute)'}` }, g).textContent = lab;
+    });
+    const open = () => show(n, k, g); g.addEventListener('click', e => { if (!moved) open(); }); g.addEventListener('keydown', e => e.key === 'Enter' && open());
+  }
+}
+
+let sel;
+function show(n, k, g) {
+  sel?.classList.remove('sel'); sel = g; g.classList.add('sel');
+  const o = parseNote(n.notes), esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  document.getElementById('pbody').innerHTML = `<h2>${esc(n.name)}</h2><div class="k">${esc(n.type.replace('n8n-nodes-base.', 'n8n · '))}</div>
+    <dl><dt>Does</dt><dd>${esc(o.Does || '')}</dd><dt>Gets</dt><dd>${esc(o.Gets || '')}</dd><dt>Passes</dt><dd>${esc(o.Passes || '')}</dd>${o.Playbook ? `<dt>Playbook</dt><dd>${esc(o.Playbook)}</dd>` : ''}</dl>
+    ${o['Cannot touch'] ? `<div class="ban">Cannot touch: ${esc(o['Cannot touch'])}</div>` : ''}`;
+  document.getElementById('panel').classList.add('on');
+}
+document.getElementById('close').onclick = () => { document.getElementById('panel').classList.remove('on'); sel?.classList.remove('sel'); };
+
+// pan + zoom
+let tx = 0, ty = 0, s = 1, moved = false;
+const apply = () => vp.setAttribute('transform', `translate(${tx},${ty}) scale(${s})`);
+function fit() {
+  const b = vp.getBBox(), r = wrap.getBoundingClientRect(), pad = 20;
+  s = Math.min((r.width - pad * 2) / b.width, (r.height - pad * 2) / b.height);
+  tx = pad - b.x * s + (r.width - pad * 2 - b.width * s) / 2; ty = pad - b.y * s + (r.height - pad * 2 - b.height * s) / 2; apply();
+}
+const zoomAt = (f, cx, cy) => { const ns = Math.min(3, Math.max(0.08, s * f)); tx = cx - (cx - tx) * ns / s; ty = cy - (cy - ty) * ns / s; s = ns; apply(); };
+wrap.addEventListener('wheel', e => { e.preventDefault(); const r = wrap.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+const pts = new Map(); let last, pinch;
+wrap.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); moved = false; last = [e.clientX, e.clientY]; wrap.classList.add('drag'); });
+addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pts.size === 2) {
+    const [[ax, ay], [bx, by]] = [...pts.values()], d = Math.hypot(ax - bx, ay - by), r = wrap.getBoundingClientRect();
+    if (pinch) zoomAt(d / pinch, (ax + bx) / 2 - r.left, (ay + by) / 2 - r.top); pinch = d; moved = true; return;
+  }
+  const dx = e.clientX - last[0], dy = e.clientY - last[1]; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+  tx += dx; ty += dy; last = [e.clientX, e.clientY]; apply();
+});
+addEventListener('pointerup', e => { pts.delete(e.pointerId); pinch = null; if (!pts.size) wrap.classList.remove('drag'); else last = [...pts.values()][0]; });
+document.getElementById('fit').onclick = fit;
+// readable zoom on one node; left=true puts it near the left edge (the start of the flow)
+function focus(name, left) {
+  const n = wf.nodes.find(n => n.name === name), r = wrap.getBoundingClientRect();
+  s = r.width < 700 ? 0.8 : 0.95;
+  const cx = n.position[0] + W / 2, cy = n.position[1] + H / 2;
+  tx = (left ? 40 + W / 2 * s : r.width / 2) - cx * s; ty = r.height / 2 - cy * s; apply();
+}
+document.querySelectorAll('#jump button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#jump button').forEach(x => x.classList.toggle('on', x === b));
+  b.dataset.fit !== undefined ? fit() : focus(b.dataset.n);
+});
+document.getElementById('copy').onclick = async () => {
+  const t = document.getElementById('toast');
+  try { await navigator.clipboard.writeText(JSON.stringify(wf, null, 2)); t.textContent = 'Copied. In n8n, paste onto an empty canvas.'; }
+  catch { t.textContent = 'Copy blocked. Use Download instead.'; }
+  t.style.opacity = 1; setTimeout(() => t.style.opacity = 0, 2200);
+};
+</script>
+</body>
+</html>

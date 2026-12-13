@@ -1,0 +1,3 @@
+{"name": "Riverbend Family Dental", "url": "https://riverbenddental.example", "telephone": "+1-512-555-0142",
+ "address": {"streetAddress": "210 Lamar Blvd", "addressLocality": "Austin", "addressRegion": "TX", "postalCode": "78704", "addressCountry": "US"},
+ "hours": {"Monday": "08:00-17:00", "Tuesday": "08:00-17:00", "Wednesday": "08:00-17:00", "Thursday": "10:00-19:00", "Friday": "08:00-13:00"}}

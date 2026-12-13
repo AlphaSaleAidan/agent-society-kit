@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520" width="720" height="520" font-family="system-ui,sans-serif">
+  <!-- Drawn stand-in map of a made-up street grid. Replace with a real map tile or an embedded map. -->
+  <rect width="720" height="520" fill="#ece5d6"/>
+  <path d="M520 0c40 120 10 220 80 300s120 140 120 220H720V0z" fill="#d6e0cf"/>
+  <g fill="#e2d8c3"><rect x="40" y="40" width="190" height="130" rx="6"/><rect x="270" y="40" width="200" height="130" rx="6"/><rect x="40" y="210" width="190" height="120" rx="6"/><rect x="270" y="210" width="200" height="120" rx="6"/><rect x="40" y="370" width="190" height="120" rx="6"/><rect x="270" y="370" width="200" height="120" rx="6"/></g>
+  <g stroke="#fff" stroke-width="16" fill="none"><path d="M0 190h720M0 350h720M250 0v520M490 0v520"/></g>
+  <g fill="#2a211a" font-size="14" font-weight="600"><text x="132" y="184">Juniper Row</text><text x="300" y="344">Millbrook Ave</text><text x="484" y="300" transform="rotate(-90 484 300)">Orchard St</text></g>
+  <text x="520" y="250" fill="#2a211a" font-size="14" font-weight="600">Fernvale Green</text>
+</svg>
