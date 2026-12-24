@@ -1,0 +1,112 @@
+"""The 0.6 tools: inbox (say/inbox), decision page (add, answer, expected-answer match, other-site refusal), stuck audit,
+project board, heavy queue and safe-type's refusals. python3 tests/test_tools.py"""
+import json, os, shutil, subprocess, sys, tempfile, threading, time, urllib.request, urllib.error
+
+KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+home, work = tempfile.mkdtemp(), tempfile.mkdtemp()
+env = dict(os.environ, SOCIETY_HOME=home)
+urlopen = urllib.request.build_opener(urllib.request.ProxyHandler({})).open   # localhost: never through a proxy
+
+
+def run(*args, ok=True, cwd=None, **extra):
+    p = subprocess.run([sys.executable, os.path.join(KIT, 'society.py'), *args], cwd=cwd or work, capture_output=True, text=True,
+                       env=dict(env, **extra))
+    assert (p.returncode == 0) == ok, (args, p.returncode, p.stdout, p.stderr)
+    return p.stdout + p.stderr
+
+
+# inbox: lines go to a file, never to a terminal; the cursor shows each line once
+assert 'nothing typed' in run('say', 'order 3 is blocked on the logo')
+out = run('inbox')
+assert 'order 3 is blocked on the logo' in out and '[agent]' in out
+assert run('inbox').strip() == ''
+assert 'order 3' in run('inbox', '--all')
+
+# project board: orders grouped by --project or by folder name, in columns
+a, b = os.path.join(work, 'bakery'), os.path.join(work, 'shop')
+os.makedirs(a); os.makedirs(b)
+run('order', 'one-page site for Crumb', cwd=a)
+run('order', '--project', 'Shop', 'product page', cwd=b)
+with open(os.path.join(a, 'p.md'), 'w') as f:
+    f.write('# Plan\n## Acceptance test\ncat ok.txt prints ok\n')
+run('plan', '1', 'p.md', cwd=a)
+run('report', '1', 'blocked', 'which logo do we use?', cwd=a)
+out = run('projects')
+assert 'Needs you (1)' in out and 'bakery' in out and 'Working (1)' in out and 'Shop' in out, out
+run('projects', '--html', os.path.join(work, 'p.html'))
+assert 'Needs you' in open(os.path.join(work, 'p.html')).read()
+
+# stuck audit: a blocked order older than 20 min is listed (ledger time moved back)
+lf = [os.path.join(home, 'ledger', n) for n in os.listdir(os.path.join(home, 'ledger')) if n.endswith('.jsonl')][0]
+evs = [json.loads(l) for l in open(lf)]
+for e in evs:
+    e['ts'] -= 3600
+with open(lf, 'w') as f:
+    f.write(''.join(json.dumps(e) + '\n' for e in evs))
+out = run('stuck', '--say')
+assert '#1 blocked' in out and 'which logo' in out, out
+assert 'STUCK: #1 blocked' in run('inbox')
+
+# decision page: add, serve, answer the expected one and another one, refuse another site's post
+assert 'added' in run('decide', 'add', 'Put the site live?', '--expect', 'Yes, today', '--opt', 'Wait', '--why', 'All checks pass.')
+assert 'usage' in run('decide', 'add', 'no expected answer', ok=False)
+did = json.load(open(os.path.join(home, 'decisions', 'decisions.json')))[0]['id']
+port = 18971
+srv = subprocess.Popen([sys.executable, os.path.join(KIT, 'society.py'), 'decide', 'serve', str(port)], env=env,
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+try:
+    for _ in range(100):
+        try:
+            page = urlopen(f'http://127.0.0.1:{port}/', timeout=5).read().decode(); break
+        except OSError:
+            time.sleep(0.1)
+    assert 'Put the site live?' in page and 'class="exp" data-a="Yes, today"' in page and 'Note only' in page, page
+
+    def post(body, origin=None):
+        rq = urllib.request.Request(f'http://127.0.0.1:{port}/answer', json.dumps(body).encode(), {'Content-Type': 'application/json'})
+        if origin:
+            rq.add_header('Origin', origin)
+        try:
+            return urlopen(rq, timeout=5).status, None
+        except urllib.error.HTTPError as e:
+            return e.code, e.read()
+    assert post({'id': did, 'a': 'Yes, today'})[0] == 200
+    assert post({'id': did, 'a': 'Delete everything'})[0] == 400          # not one of the buttons
+    assert post({'id': did, 'a': 'Wait'}, origin='http://evil.example')[0] == 403
+    assert post({'id': did, 'a': 'Wait', 'note': 'after lunch'}, origin=f'http://127.0.0.1:{port}')[0] == 200
+finally:
+    srv.terminate()
+out = run('inbox')
+assert 'Put the site live? -> Yes, today | the expected answer' in out and '-> Wait | note: after lunch | NOT the expected answer' in out, out
+assert 'answered: Wait' in run('decide', 'list')
+
+# heavy: --why answers; a job runs and its exit code comes back; slots hold
+hv = dict(HEAVY_MIN_IDLE='0', HEAVY_MIN_FREE_MB='0', HEAVY_LOCKS=tempfile.mkdtemp())
+assert 'free' in run('heavy', '--why', **hv)
+p = subprocess.run([sys.executable, os.path.join(KIT, 'society.py'), 'heavy', 'sh', '-c', 'echo ran; exit 7'], env=dict(env, **hv),
+                   capture_output=True, text=True)
+assert p.returncode == 7 and 'ran' in p.stdout, (p.returncode, p.stdout, p.stderr)
+assert 'slots are taken' in run('heavy', '--why', ok=False, HEAVY_SLOTS='0', **{k: v for k, v in hv.items()})
+assert 'HEAVY_REMOTE' in run('heavy', '--remote', 'true', ok=False, HEAVY_REMOTE='')
+
+# safe-type: a prompt on screen = nothing typed; text in the box = saved to the drafts log first (needs tmux)
+if shutil.which('tmux'):
+    sock = os.path.join(tempfile.mkdtemp(), 's')
+    tx = lambda *a: subprocess.run(['tmux', '-f', '/dev/null', '-S', sock, *a], capture_output=True, text=True)
+    up = lambda name: [time.sleep(0.2) for _ in range(25) if tx('has-session', '-t', name).returncode != 0]
+    tx('new-session', '-d', '-s', 't', '-x', '120', '-y', '30', 'sh -c "printf \'Do you want to proceed?\\n  1. Yes\\n  2. No\\n\'; sleep 60"')
+    up('t'); time.sleep(0.5)
+    tenv = dict(env, TMUX='', SAFE_TYPE_WAIT='1')
+    st = lambda *a: subprocess.run(['sh', '-c', f'tmux() {{ command tmux -S {sock} "$@"; }}; . {os.path.join(KIT, "bin", "safe-type")}', 'safe-type', *a],
+                                   capture_output=True, text=True, env=tenv)
+    r = st('t', 'hello')
+    assert r.returncode == 3 and 'prompt' in r.stderr, (r.returncode, r.stderr)
+    tx('kill-server')
+    sock = os.path.join(tempfile.mkdtemp(), 's')   # a fresh server: the old one may still be shutting down
+    tx('new-session', '-d', '-s', 'u', '-x', '120', '-y', '30', 'sh -c "printf \'> my long half-written message\\n\'; sleep 60"')
+    up('u'); time.sleep(0.5)
+    r = st('u', 'hello')
+    log = open(os.path.join(home, 'drafts.log')).read() if os.path.exists(os.path.join(home, 'drafts.log')) else ''
+    assert 'my long half-written message' in log, (r.returncode, r.stderr, log)
+    tx('kill-server')
+print('test_tools: all checks passed')

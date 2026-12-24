@@ -7,6 +7,9 @@ Every ask becomes an **order** in a shared ledger; a separate agent writes the p
 a fresh agent that didn't build it grades it; a Sheriff catches lazy or faked work. Eight **laws** ([LAWS.md](LAWS.md)) are
 enforced by the `society` command itself. You watch it all in a papercraft **world** with a **flow map**, on your own link.
 
+**Version:** this branch is `0.6.0-dev` (not released yet). The latest release is
+[v0.5.0](../../releases/tag/v0.5.0). What changed: [CHANGELOG.md](CHANGELOG.md); why: [docs/CATCH-UP.md](docs/CATCH-UP.md).
+
 ## Quick start
 ```sh
 git clone https://github.com/AlphaSaleAidan/agent-society-kit.git
@@ -43,7 +46,8 @@ Ready-made sites and three.js scenes the society builds from (all businesses are
 Mac or Linux, Python 3.9+, Claude Code signed in, Node 18+ (for the world view and templates), git.
 
 ## Install, in detail
-`bash install.sh` first looks for an older Pierce Skill Kit on this machine. If it finds one it backs it up, brings it to the newest release,
+`bash install.sh` first looks for an older Pierce Skill Kit on this machine (a separate, earlier kit with its own version
+numbers). If it finds one it backs it up, brings it to that kit's newest release,
 keeps your own files (orders, reports, briefs, your own skills, your settings) and prints one undo line, e.g.
 `bash ~/.agent-society/backups/20261213T040000Z/undo.sh`. To only look first: `bash upgrade.sh --dry-run`.
 Done when it ends with `Agent Society installed` and `society board` prints `No orders yet.` (new terminal if "command not found").
@@ -88,6 +92,19 @@ building, or a replacement model file for one element. New graphics can be sent 
   to improve it. Add your own tasks to `bench/tasks`, then `python3 bench/run.py --freeze` and `society snapshot`.
 - `society changes` lists every change; `society undo <id>` puts one back.
 
+## Day-to-day tools (new in 0.6)
+| You want | Run |
+|---|---|
+| Tell the leader something without typing into its window | `society say "<one line>"`; the leader reads `society inbox` (or `society inbox --follow`) |
+| Type into another agent's tmux pane safely | `society type <session:window> "<text>"` (refuses on a prompt, saves half-typed text to `drafts.log`, waits for a person typing) |
+| Ask the owner yes/no questions with the expected answer one click away | `society decide add "<question>" --expect "<answer>" --opt "<other>"`, then `society decide serve` (http://localhost:8971) |
+| Find work that is stuck or waiting | `society stuck` (add `--tmux` to catch panes sitting on a permission prompt, `--say` to post them to the inbox) |
+| One card per project, in columns | `society projects` or `society projects --html board.html` (`society order --project NAME` sets the project) |
+| Run a build, test suite or render without starving the machine | `society heavy <command>`; `--remote` / `--gpu` run it on a machine you own (`HEAVY_REMOTE`, `HEAVY_GPU`), `--gpu-line` shows its GPU load |
+
+Handing work to a subagent: fill in [seats/subagent-brief.md](seats/subagent-brief.md). Property pages that must look like a
+photo but stay clickable: [guilds/photo-clip-tour/](guilds/photo-clip-tour/PLAYBOOK.md).
+
 ## The seats
 | Seat | Who plays it |
 |---|---|
@@ -101,17 +118,17 @@ building, or a replacement model file for one element. New graphics can be sent 
 | Repair | `society repair` |
 
 ## What else is in here
-[templates/](templates/) six starter sites and three.js scenes - [guilds/](guilds/) a playbook per kind of job -
+[templates/](templates/) six starter sites and three.js scenes - [guilds/](guilds/) a playbook per kind of job (17) -
 [flow/](flow/) the flow map - [research/](research/) how the society was designed - [core/](core/) the first version of the
 board, which reads a skill kit's orders/reports - [MANIFEST.md](MANIFEST.md) every folder and where it came from.
 
 ## Where things live
-Your ledger, grades, theme, backups and changes: `~/.agent-society/` (or `SOCIETY_HOME=/some/folder`).
+Your ledger, grades, theme, backups, changes, inbox, drafts and decisions: `~/.agent-society/` (or `SOCIETY_HOME=/some/folder`).
 Remove: `society repair --unschedule; rm ~/.local/bin/society ~/.claude/agents/society-*.md; rm -r ~/.claude/skills/agent-society*`
 (and `~/.agent-society` to delete your ledger).
 
 ## Tests
-`python3 tests/test_society.py`, `python3 tests/test_repair_rsi.py`, `bash tests/test_upgrade.sh`.
+`python3 tests/test_society.py`, `python3 tests/test_repair_rsi.py`, `python3 tests/test_tools.py`, `bash tests/test_upgrade.sh`.
 
 ## Licence
 MIT ([LICENSE](LICENSE)). Each template lists its own licence and credits in [templates/README.md](templates/README.md).

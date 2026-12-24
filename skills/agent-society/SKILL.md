@@ -29,3 +29,12 @@ Rules:
 - Never edit the ledger, the grader prompt or LAWS.md to get a pass.
 - Blocked on the owner: `society report <id> blocked "<the question>"` and ask it in one line (in a headless run, end your final
   message with the question; there is no question tool there).
+
+Day-to-day tools (`society help tools`):
+- A subagent or helper that needs the leader leaves a line with `society say "<line>"`; read new lines with `society inbox`.
+  Never type into the owner's or the leader's window. To reach another agent's tmux pane use `society type <target> "<text>"`.
+- Questions for the owner with a likely answer: `society decide add "<question>" --expect "<answer>"`, then point the owner
+  at `society decide serve`. Answers arrive in the inbox.
+- Each round: `society stuck --tmux` and deal with every line it prints. `society projects` is the owner's overview.
+- Builds, test suites, screenshots and renders: run them through `society heavy <command>`.
+- Brief every subagent with the six lines in the kit's `seats/subagent-brief.md`.

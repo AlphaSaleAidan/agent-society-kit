@@ -27,10 +27,10 @@ cron=$(cat "$T/crontab")
 # his own files
 mkdir -p "$HOME/.claude/skills/my-own-skill" "$HOME/.pierce-skill-kit/briefs"
 echo "my skill" > "$HOME/.claude/skills/my-own-skill/SKILL.md"
-printf '1\t2026-10-20\tjake\tmy own order\n' >> "$HOME/.pierce-skill-kit/orders.tsv"; echo "brief" > "$HOME/.pierce-skill-kit/briefs/b1.md"
+printf '1\t2026-10-20\towner\tmy own order\n' >> "$HOME/.pierce-skill-kit/orders.tsv"; echo "brief" > "$HOME/.pierce-skill-kit/briefs/b1.md"
 jq '.myOwnKey = "keep me"' "$S" > "$S.tmp" && mv "$S.tmp" "$S"
 sed -i 's/^LK_IDLE_MIN=.*/LK_IDLE_MIN=45/' "$HOME/.config/pierce-skill-kit/config"
-echo "# jake's local note" >> "$K/README.md"; echo "untracked" > "$K/my-notes.txt"
+echo "# my local note" >> "$K/README.md"; echo "untracked" > "$K/my-notes.txt"
 before=$(snap); mine=$(cd "$HOME" && sha256sum .claude/skills/my-own-skill/SKILL.md .pierce-skill-kit/orders.tsv .pierce-skill-kit/briefs/b1.md)
 
 bash "$kitdir/upgrade.sh" --dry-run > "$T/dry.log" 2>&1
@@ -46,7 +46,7 @@ ok "clone now at newest tag $want" '[ "$(git -C "$K" describe --exact-match --ta
 ok "new tools installed (link-check)" '[ -x "$HOME/.local/bin/link-check" ]'
 ok "his skill, orders, briefs intact" '[ "$(cd "$HOME" && sha256sum .claude/skills/my-own-skill/SKILL.md .pierce-skill-kit/orders.tsv .pierce-skill-kit/briefs/b1.md)" = "$mine" ]'
 ok "his settings key + config value kept" '[ "$(jq -r .myOwnKey "$S")" = "keep me" ] && grep -q "^LK_IDLE_MIN=45" "$HOME/.config/pierce-skill-kit/config"'
-ok "his uncommitted edits stashed, not lost" 'git -C "$K" stash list | grep -q "agent-society upgrade" && git -C "$K" stash show -p --include-untracked stash@{0} 2>/dev/null | grep -q "jake.s local note"'
+ok "his uncommitted edits stashed, not lost" 'git -C "$K" stash list | grep -q "agent-society upgrade" && git -C "$K" stash show -p --include-untracked stash@{0} 2>/dev/null | grep -q "my local note"'
 ok "cron lines detected and left alone" 'grep -q "kit cron lines: $(grep -c pierce-skill-kit <<<"$cron")" "$T/up.log" && [ "$(cat "$T/crontab")" = "$cron" ]'
 ok "one undo line printed" '[ "$(grep -c "bash ~/.agent-society/backups/.*/undo.sh" "$T/up.log")" = 1 ]'
 

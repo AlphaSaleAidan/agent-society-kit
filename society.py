@@ -2,7 +2,7 @@
 """The Agent Society, basic version: one ledger, one leader, laws the command enforces.
 
   society lead [claude args]                 start the one leader session (L1)
-  society order "<ask in your own words>"    new order, prints its id (L2)
+  society order [--project NAME] "<ask>"     new order in your own words, prints its id (L2); project = this folder's name
   society plan <id> <plan.md>                record the plan; it needs an "Acceptance test" section (L3)
   society report <id> <progress|done|blocked> "<one line>" [proof ...]   done needs proof that exists (L4)
   society grade <id>                         a fresh Claude session grades the work, 8/10 passes (L5)
@@ -18,6 +18,7 @@
   society rsi [--dry-run] [--tasks a,b]      self-improvement: Analyst -> Engineer -> Examiner on the frozen bench
   society changes                            every repair / RSI / theme change, with its undo
   society undo <change-id>                   put one change back
+Day-to-day tools (society_tools.py): say, inbox, type, decide, stuck, projects, heavy. `society help tools` lists them.
 Data lives in $SOCIETY_HOME (default ~/.agent-society)."""
 import fcntl, hashlib, html, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, uuid
 from contextlib import contextmanager
@@ -70,7 +71,8 @@ def orders(L):
     o = {}
     for e in L.events():
         if e['type'] == 'order.created':
-            o[e['order']] = {'id': e['order'], 'ask': e['data']['ask'], 'cwd': e['data'].get('cwd'), 'state': 'open',
+            o[e['order']] = {'id': e['order'], 'ask': e['data']['ask'], 'cwd': e['data'].get('cwd'),
+                             'project': e['data'].get('project'), 'state': 'open',
                              'plan': None, 'last': '', 'proof': [], 'ts': e['ts'], 'grades': [], 'fails': 0, 'charges': [],
                              'graded_after_done': False}
             continue
@@ -130,10 +132,13 @@ def cmd_lead(args):
 
 
 def cmd_order(args):
-    need(len(args) == 1 and args[0].strip(), 'usage: society order "<the ask, in your own words>"')
+    project = None
+    if args[:1] == ['--project'] and len(args) > 1:
+        project, args = args[1].strip() or None, args[2:]
+    need(len(args) == 1 and args[0].strip(), 'usage: society order [--project NAME] "<the ask, in your own words>"')
     L = ledger()
     oid = str(len(orders(L)) + 1)   # ponytail: id read outside the ledger lock; two orders in the same instant could clash, move it inside append if that ever happens
-    L.append('order.created', 'intake', oid, {'ask': args[0].strip(), 'cwd': os.getcwd()})
+    L.append('order.created', 'intake', oid, {'ask': args[0].strip(), 'cwd': os.getcwd(), 'project': project or os.path.basename(os.getcwd())})
     print(f'order #{oid}')
 
 
@@ -754,7 +759,16 @@ CMDS = {'lead': cmd_lead, 'order': cmd_order, 'plan': cmd_plan, 'report': cmd_re
         'export': cmd_export, 'theme': cmd_theme, 'repair': cmd_repair, 'rsi': cmd_rsi, 'changes': cmd_changes, 'undo': cmd_undo,
         'snapshot': cmd_snapshot}
 
+TOOLS = ('say', 'inbox', 'type', 'decide', 'stuck', 'projects', 'heavy')
+
 if __name__ == '__main__':
+    if sys.argv[1:2] and sys.argv[1] in TOOLS or sys.argv[1:3] == ['help', 'tools']:
+        sys.modules.setdefault('society', sys.modules['__main__'])   # society_tools reuses this module, not a second copy
+        sys.path.insert(0, KIT)
+        import society_tools
+        if sys.argv[1] == 'help':
+            print(society_tools.__doc__.strip()); sys.exit(0)
+        society_tools.CMDS[sys.argv[1]](sys.argv[2:]); sys.exit(0)
     if len(sys.argv) < 2 or sys.argv[1] not in CMDS:
         print(__doc__.strip())
         sys.exit(0 if sys.argv[1:2] in ([], ['-h'], ['--help'], ['help']) else 2)

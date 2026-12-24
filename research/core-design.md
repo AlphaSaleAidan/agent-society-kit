@@ -16,7 +16,7 @@ becomes a derived view, plan MDs stay the task format, the Fable gate stays the 
 ## 2. Seats
 | Seat | Wakes on | Writes | Model (Specialist's start table, Q12) | Replaces / wraps today |
 |---|---|---|---|---|
-| Leader | `aidan.said`, `ask.ready`, `order.verified`, daily 09:00 | `order.created`, `ask.sent`, `answer.recorded`, daily report card | Fable | the Lead tab; lead-restart / lead-promote retire |
+| Leader | `owner.said`, `ask.ready`, `order.verified`, daily 09:00 | `order.created`, `ask.sent`, `answer.recorded`, daily report card | Fable | the Lead tab; lead-restart / lead-promote retire |
 | MD writer | `order.created`, `grade.failed` x2 | `plan.written` (plan MD, acceptance test first), `task.created` (small chunks) | Opus | plan-new / lead-written plans |
 | Specialist | `task.created`, `technique.change`, `task.done`, weekly tick, `scout.tool` | `task.assigned` (tab + model + technique + the guild playbook's skills), `skills.missing` (-> Sheriff), weekly `skills.report`, `skill.adopted`, `skill.archived` | Fable; reads the #653 map, routes via OpenRouter | model-map plugin, jev_router; **also the skill steward (#987, section 8b)** |
 | Builder tabs | `task.assigned` | `task.reported` (proof paths) | as assigned | today's project tabs ("work as they do now", Q16) |
@@ -33,7 +33,7 @@ becomes a derived view, plan MDs stay the task format, the Fable gate stays the 
 ### 2b. The six approved seats (UPDATE 2, the owner 11-30: "those are all good I like those all too")
 | Seat | Wakes on | Writes | Model (start) | Takes over |
 |---|---|---|---|---|
-| Intake Clerk | every incoming message: Lead terminal, Duet, Slack, mail | `aidan.said` (his exact words, source, time), `order.created` draft; refuses pasted system text (F4); runs the freshness check (L5) before any `ask.ready` | Sonnet (Jev filter once its endpoint is verified) | lead_orders.py auto-orders, the Lead's intake (F4, F7) |
+| Intake Clerk | every incoming message: Lead terminal, Duet, Slack, mail | `owner.said` (his exact words, source, time), `order.created` draft; refuses pasted system text (F4); runs the freshness check (L5) before any `ask.ready` | Sonnet (Jev filter once its endpoint is verified) | lead_orders.py auto-orders, the Lead's intake (F4, F7) |
 | Herald | `send.requested` | `send.checked` (second-seat check), `send.done`, the daily digest | Fable check, script send | the only seat that sends to people (section 11); caps per tool + recipient class; protected contacts never automatic |
 | Treasurer | `spend.*`, usage-read every 15 min, Stripe revenue daily | `spend.recorded`, `cap.breached` (-> Sheriff, L10), wealth numbers for the Architect | script | usage-pace (#874, its one owner), the money app; "overspending is a crime" (Q9) |
 | Release Keeper | `review.passed` + `bench.result` | `pr.merged`, `canary.*`, `rollback.done` | script | the Merger seat above (same job, the owner's name for it): merge queue, canary judge, real-use on live, auto-rollback (section 10) |
@@ -197,14 +197,14 @@ the owner 11-30: "I want to try and make this more primarily Rust-based for a lo
 **Estimated on 3 real jobs (research/token-estimate-1130.md; token-measure.py over the tabs' own transcripts, 11-30; token totals measured, the saving rules R1-R3 assumed):**
 | job (transcript) | all tokens processed (input + cache + output) | tool output tokens (first time) | of which Read | R1 dedupe | R2 outline | R3 trim | saved (first time) | saved % of tool output | carried saving, upper bound (saved x later turns) | carried saving % of all tokens |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ResearchChem 1124-kashu-reapply-llc (522 turns) | 72,919,193 | 202,792 | 37,688 | 1,011 | 0 | 48,992 | 50,003 | 25% | 12,211,413 | 17% |
+| a client project (522 turns) | 72,919,193 | 202,792 | 37,688 | 1,011 | 0 | 48,992 | 50,003 | 25% | 12,211,413 | 17% |
 | Local Sites #817 free-site pitch (808 turns) | 90,778,588 | 94,383 | 16,816 | 105 | 6,391 | 14,265 | 20,763 | 22% | 5,976,869 | 7% |
 
 Bases (each number is a share of a different total):
 - 0.1-0.3% = first-time tool output / all tokens processed (input + cache + output).
 - 18-25% = tokens the rules R1-R3 remove / first-time tool output. This is the figure reported to the owner; it is NOT a share of all tokens.
 - 7-17% = carried saving / all tokens processed, where carried saving = each removed token x the number of later API calls that would have re-read it with the context (upper bound: ignores compaction).
-Why they fit together: a tool result is re-sent with the context on every later call (hundreds of times in a 500-1,500-turn job), so a slice that is 0.3% at first sight is a much larger share of re-read volume. Check on ResearchChem: 50,003 removed tokens x ~244 later calls on average = 12.2M, which is 17% of its 72.9M processed. Those re-reads are mostly cache reads, billed at 0.05x (Opus/Sonnet 5.5) or 0.025x (Fable 5.2), so the saving in cost or quota is much smaller than 7-17%; the pilot measures it.
+Why they fit together: a tool result is re-sent with the context on every later call (hundreds of times in a 500-1,500-turn job), so a slice that is 0.3% at first sight is a much larger share of re-read volume. Check on that client project: 50,003 removed tokens x ~244 later calls on average = 12.2M, which is 17% of its 72.9M processed. Those re-reads are mostly cache reads, billed at 0.05x (Opus/Sonnet 5.5) or 0.025x (Fable 5.2), so the saving in cost or quota is much smaller than 7-17%; the pilot measures it.
 
 Reading: first-time tool output is only about 0.1-0.3% of everything a job processes; the rest is the context re-read each turn. Trimming big tool results (rule R3: shell/grep dumps over 4,000 chars; R1/R2 for Reads add little because Claude Code already caps Reads) removes 18-25% of tool output, and because that output would be re-read on every later turn, up to 7-17% of all tokens processed. That is an upper bound (it ignores compaction); the pilot measures the real figure.
 
@@ -319,7 +319,7 @@ the owner 11-30: "often times i will send a message while the leader is working 
 **The 11-30 failures, traced (evidence read 11-30T22:4xZ):**
 | Failure | Evidence | Root cause | Law that prevents it |
 |---|---|---|---|
-| the owner's messages not saved | lead/aidan-said.jsonl has no line after 11-30T19:18Z, while the owner sent the Lead 34 messages 19:03-22:38Z (20 typed, 14 typed mid-turn) in session 5d734510 (transcript ~/.claude/projects/-root-lead/5d734510*.jsonl) | TWO LEADS (F1 again): the owner types into session 5d734510 (pid 1817343, rf-1130-000133.sock); `is-lead` / lead.sock point at session 0ace1497 (pid 1021781, the 10:00 lead-restart, rf-1130-100010.sock; `ls -li` inode 112007). The save hook (lead-hooks.py prompt -> lead_orders.py) runs only where is-lead says, so it never ran in the owner's session | L1 (one leader, fixed socket, no daily restart) + L17 (capture at the transport, not in a session hook) |
+| the owner's messages not saved | the owner's-words log has no line after 11-30T19:18Z, while the owner sent the Lead 34 messages 19:03-22:38Z (20 typed, 14 typed mid-turn) in session 5d734510 (transcript ~/.claude/projects/-root-lead/5d734510*.jsonl) | TWO LEADS (F1 again): the owner types into session 5d734510 (pid 1817343, rf-1130-000133.sock); `is-lead` / lead.sock point at session 0ace1497 (pid 1021781, the 10:00 lead-restart, rf-1130-100010.sock; `ls -li` inode 112007). The save hook (lead-hooks.py prompt -> lead_orders.py) runs only where is-lead says, so it never ran in the owner's session | L1 (one leader, fixed socket, no daily restart) + L17 (capture at the transport, not in a session hook) |
 | 3 lead messages lost to a dead tab | lead-say.log: Ops was sent lines at 22:31:19, 22:39:29 and 22:39:48Z; the lead reports Ops died at 22:36 and the messages were lost; lead-say logs "sent" when it has typed into the pane, with no check the tab read it | delivery without ack; a dead or restarting pane swallows the text | L19 (ack in 5 min, else resend + alert; replay to a revived tab from the ledger) |
 | Reports and alerts reach the wrong session | lead-say types into lead.sock = the 10:00 session, not the one the owner reads | machine lines typed into a terminal, addressed by a socket name | L17's rule: machine lines are ledger events, never typed into the leader |
 
@@ -339,7 +339,7 @@ the owner 11-30: "often times i will send a message while the leader is working 
 **Out (council -> the owner), proposed uses, each with one test:**
 | Use | How | Test |
 |---|---|---|
-| Decision cards | each waiting-aidan row is posted as a card in #leader-bridge (the #752 board card); the owner answers by tapping a reply or texting Duet "yes / no / pick 2"; the reply lands on that row via `re order #m` | post a TEST card, the owner replies "yes" from his phone, the row's answer is recorded and its tab gets it (acked, L19) within 2 min |
+| Decision cards | each waiting-on-owner row is posted as a card in #leader-bridge (the #752 board card); the owner answers by tapping a reply or texting Duet "yes / no / pick 2"; the reply lands on that row via `re order #m` | post a TEST card, the owner replies "yes" from his phone, the row's answer is recorded and its tab gets it (acked, L19) within 2 min |
 | Daily digest | the Herald's daily digest (sends, spend, merges, rollbacks, board) goes to Duet at a fixed time, one message | the digest arrives once a day; every line links to its ledger event |
 | Urgent alerts | only P0s (prod down, a security high/critical, a deadline at risk) go to Duet immediately; everything else waits for the digest | a test P0 reaches Duet in < 1 min; a test P2 does not |
 | Links | world view, previews, decks: posted as links Duet opens; every link curled first (house rule 2) | a preview link posted to Duet returns 200 when curled at post time |

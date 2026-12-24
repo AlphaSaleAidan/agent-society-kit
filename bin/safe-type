@@ -1,0 +1,35 @@
+#!/bin/sh
+# safe-type <tmux-target> "<text>" - type a line into ANOTHER agent's Claude Code pane without hurting anyone's work.
+#   - refuses while the pane shows a yes/no, menu or login prompt (any key could answer it)         exit 3
+#   - text already in the input box: a copy goes to the drafts log first; if a person pressed a key in that window in the
+#     last SAFE_TYPE_ACTIVE seconds (default 300) it waits up to 40 s for them to send it, then refuses     exit 3
+#   - types, presses Enter, and checks the box emptied; if not, presses Enter once more                   exit 2 if still not
+# Never use it on YOUR OWN window or the leader's: leave those a line with `society say` instead (it types nothing).
+# Env: SAFE_TYPE_DRAFTS (drafts log), SAFE_TYPE_WAIT (s to confirm, default 10), SAFE_TYPE_ACTIVE (s, default 300).
+t=$1; text=$2
+[ -n "$t" ] && [ -n "$text" ] || { sed -n 2,9p "$0"; exit 2; }
+command -v tmux >/dev/null || { echo "safe-type: tmux is not installed" >&2; exit 2; }
+tmux display -p -t "$t" '#{pane_id}' >/dev/null 2>&1 || { echo "safe-type: no tmux pane '$t'" >&2; exit 1; }
+DRAFTS=${SAFE_TYPE_DRAFTS:-${SOCIETY_HOME:-$HOME/.agent-society}/drafts.log}; WAIT=${SAFE_TYPE_WAIT:-10}; ACTIVE=${SAFE_TYPE_ACTIVE:-300}
+
+screen() { tmux capture-pane -p -t "$t" 2>/dev/null | sed '/^[[:space:]]*$/d'; }
+# the text typed in Claude Code's input box: the last "> ..." or "❯ ..." line near the bottom, frame characters removed
+typed() { screen | tail -12 | grep -E '^[[:space:]│|]*(>|❯)' | tail -1 | sed -E 's/^[[:space:]│|]*(>|❯)[[:space:]]?//; s/[[:space:]│|]*$//'; }
+prompt() { screen | tail -15 | grep -m1 -E 'Do you want to|Allow this|Enter to confirm|Esc to cancel|Paste code here|^[[:space:]│|]*❯ ?[0-9]+\. '; }
+someone_here() { w=$(tmux display -p -t "$t" '#{window_id}'); now=$(date +%s)
+  tmux list-clients -F '#{window_id} #{client_activity}' 2>/dev/null | awk -v w="$w" -v n="$now" -v a="$ACTIVE" '$1==w && n-$2<a{f=1} END{exit !f}'; }
+
+if p=$(prompt); then echo "safe-type: '$t' shows a prompt; answer it first, nothing typed: $p" >&2; exit 3; fi
+draft=$(typed)
+if [ -n "$draft" ]; then
+  mkdir -p "$(dirname "$DRAFTS")"
+  { echo "=== $(date -u +%Y-%m-%dT%H:%M:%SZ) $t"; tmux capture-pane -p -S -60 -t "$t"; } >> "$DRAFTS"
+  n=0; while someone_here && [ -n "$(typed)" ] && [ $n -lt 40 ]; do sleep 2; n=$((n + 2)); done
+  if someone_here && [ -n "$(typed)" ]; then echo "safe-type: someone is typing in '$t' right now: nothing typed (their text is also saved in $DRAFTS)" >&2; exit 3; fi
+  [ -n "$(typed)" ] && echo "safe-type: '$t' had unsent text and nobody at it; a copy is in $DRAFTS" >&2
+fi
+tmux send-keys -t "$t" C-u && tmux send-keys -t "$t" -l "$text" && sleep 0.7 && tmux send-keys -t "$t" Enter
+n=0; while [ $n -lt "$WAIT" ]; do [ -z "$(typed)" ] && { echo "sent to '$t'"; exit 0; }; sleep 1; n=$((n + 1)); done
+tmux send-keys -t "$t" Enter; sleep 2
+[ -z "$(typed)" ] && { echo "sent to '$t' (after a second Enter)"; exit 0; }
+echo "safe-type: typed into '$t' but the text is still in its box" >&2; exit 2
