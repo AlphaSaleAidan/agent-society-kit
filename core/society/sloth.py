@@ -31,7 +31,7 @@ def plan(row, owners=None):
         a = FLAG_ACTION.get(f)
         if a == 'nudge':
             out.append((a, row['owner'], f"Sloth check (Agent Society v0): #{row['id']} is building with no report for 3 h+. "
-                        f"Report where it stands now: report <project> progress \"#{row['id']} ... NEXT: ...\" (or blocked / needs-aidan).", row['id']))
+                        f"Report where it stands now: report <project> progress \"#{row['id']} ... NEXT: ...\" (or blocked / needs the owner).", row['id']))
         elif a == 'resend':
             ack = row['ack'] or {}
             sent = time.strftime('%m-%dT%H:%MZ', time.gmtime(ack['sent'])) if ack.get('sent') else '?'

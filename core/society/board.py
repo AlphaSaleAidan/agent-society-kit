@@ -7,7 +7,9 @@ from .msglog import deliveries
 from .timeparse import short
 
 csv.field_size_limit(sys.maxsize)
-OPEN = ['new', 'planned', 'building', 'waiting-aidan', 'waiting-3p', 'waiting', 'parked', 'ready-for-check', 'verified', 'done']
+OPEN = ['new', 'planned', 'building', 'waiting-owner', 'waiting-3p', 'waiting', 'parked', 'ready-for-check', 'verified', 'done']
+# Old names still load: ledgers written before 0.6 used 'waiting-aidan' for 'waiting-owner'.
+STATE_ALIASES = {'waiting-aidan': 'waiting-owner'}
 OWNER_DEADLINE_S = 15 * 60       # L18: owner + next step within 15 min
 STALE_S = 3 * 3600               # building with no report for 3 h
 VERIFIED_SHOWN_S = 3 * 86400     # verified rows stay on the board 3 days
@@ -33,6 +35,7 @@ def build(orders_path, reports_path, outbox_dir, now, jobs_dir=None):
     rows = []
     for o in _tsv(orders_path):
         st = (o.get('status') or '').strip()
+        st = STATE_ALIASES.get(st, st)
         if st not in OPEN:
             continue
         opened = short(o.get('opened'), now)

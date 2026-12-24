@@ -93,6 +93,14 @@ class BoardTest(Fixture):
         moved = board.sync(self.ledger, rows, st)
         self.assertEqual((len(moved), moved[0]['data']['from'], moved[0]['data']['to']), (1, 'building', 'ready-for-check'))
 
+    def test_waiting_owner_and_old_waiting_aidan_alias(self):
+        with open(self.orders, 'a') as f:
+            f.write('\t'.join(['6', short(NOW - 600), 'p', 'Web', 'waiting-aidan', 'old ledger row'] + [''] * 7) + '\n')
+            f.write('\t'.join(['7', short(NOW - 600), 'p', 'Web', 'waiting-owner', 'new name'] + [''] * 7) + '\n')
+        rows = {r['id']: r for r in board.build(self.orders, self.reports, self.outbox, NOW)}
+        self.assertEqual((rows['6']['state'], rows['7']['state']), ('waiting-owner', 'waiting-owner'))
+        self.assertNotIn('waiting-aidan', board.OPEN)
+
     def test_sources_never_written(self):
         before = [os.stat(p).st_mtime_ns for p in (self.orders, self.reports)]
         board.sync(self.ledger, board.build(self.orders, self.reports, self.outbox, NOW), os.path.join(self.d, 's.json'))
