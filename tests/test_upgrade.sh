@@ -20,7 +20,7 @@ snap() { ( cd "$HOME" && find . \( -path ./pierce-skill-kit/.git -o -path ./.age
 
 # the old kit, the way get.sh leaves it: a clone in ~/pierce-skill-kit, installed with --defaults
 git clone -q "$SRC" "$K" && git -C "$K" checkout -q "$OLD" && git -C "$K" tag -d v0.5.0 >/dev/null 2>&1
-want=$(git -C "$SRC" tag -l 'v*' --sort=-v:refname | head -1)
+want=$(git ls-remote --tags --refs "$SRC" 'v*' | sed 's#.*refs/tags/##' | sort -V | tail -1)   # works for a URL or a local clone
 (cd "$K" && sh ./install.sh --defaults && sh mods/install.sh hook lead-guard) > "$T/old-install.log" 2>&1
 ok "old v0.4.x kit installed in the fake HOME (tools, hooks, cron)" '[ -f "$HOME/.local/bin/lead" ] && grep -q pierce-skill-kit "$S" && grep -q pierce-skill-kit "$T/crontab"'
 cron=$(cat "$T/crontab")
