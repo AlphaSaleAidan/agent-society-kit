@@ -31,5 +31,5 @@ shell, and a test.
 ## Version clean-up
 The README did not say which version it described, and the upgrade text and tests talked about the older Pierce Skill Kit's
 numbers (v0.4.x) next to this kit's v0.5.0, which read as two "latest" versions. 0.6 adds `VERSION` and `CHANGELOG.md`,
-puts one version line in the README (`0.6.0-dev`, unreleased; latest release v0.5.0), and says plainly that the Pierce Skill
+puts one version line in the README (0.6.0), and says plainly that the Pierce Skill
 Kit is a separate project with its own numbers.

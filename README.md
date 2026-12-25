@@ -7,8 +7,8 @@ Every ask becomes an **order** in a shared ledger; a separate agent writes the p
 a fresh agent that didn't build it grades it; a Sheriff catches lazy or faked work. Eight **laws** ([LAWS.md](LAWS.md)) are
 enforced by the `society` command itself. You watch it all in a papercraft **world** with a **flow map**, on your own link.
 
-**Version:** this branch is `0.6.0-dev` (not released yet). The latest release is
-[v0.5.0](../../releases/tag/v0.5.0). What changed: [CHANGELOG.md](CHANGELOG.md); why: [docs/CATCH-UP.md](docs/CATCH-UP.md).
+**Version:** 0.6.0. What changed: [CHANGELOG.md](CHANGELOG.md); why: [docs/CATCH-UP.md](docs/CATCH-UP.md).
+Coming from the Pierce Skill Kit (archived)? Read [docs/MIGRATING-FROM-PIERCE-KIT.md](docs/MIGRATING-FROM-PIERCE-KIT.md).
 
 ## Quick start
 ```sh
@@ -128,7 +128,10 @@ Remove: `society repair --unschedule; rm ~/.local/bin/society ~/.claude/agents/s
 (and `~/.agent-society` to delete your ledger).
 
 ## Tests
-`python3 tests/test_society.py`, `python3 tests/test_repair_rsi.py`, `python3 tests/test_tools.py`, `bash tests/test_upgrade.sh`.
+`python3 tests/test_society.py`, `python3 tests/test_repair_rsi.py`, `python3 tests/test_tools.py`, `python3 tests/test_foldin.py`,
+`python3 core/tests/test_v0.py`, `bash tests/test_upgrade.sh`. All of them on a clean machine, after a fresh install:
+`docker run --rm -v "$PWD:/kit:ro" debian:stable-slim sh /kit/tests/clean-install.sh`.
+Rules, routing and safety hooks: [docs/RULES.md](docs/RULES.md), [docs/ROUTING.md](docs/ROUTING.md), [docs/SAFETY.md](docs/SAFETY.md).
 
 ## Licence
 MIT ([LICENSE](LICENSE)). Each template lists its own licence and credits in [templates/README.md](templates/README.md).
