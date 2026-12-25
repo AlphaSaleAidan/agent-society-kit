@@ -5,6 +5,7 @@
 set -u
 kitdir=$(cd "$(dirname "$0")/.." && pwd)
 SRC=${KIT_SRC:-https://github.com/AlphaSaleAidan/pierce-skill-kit}; OLD=${OLD_REF:-feat/1019-lead-fixes}
+for t in git jq; do command -v $t >/dev/null || { echo "test_upgrade: needs $t (the old kit's installer uses it); install it and run again" >&2; exit 2; }; done
 T=$(mktemp -d); [ -n "${KEEP:-}" ] || trap 'rm -rf "$T"' EXIT
 export HOME=$T/home UPGRADE_REMOTE=$SRC; unset CLAUDE_CONFIG_DIR LK_CONFIG
 mkdir -p "$HOME" "$T/stub"
