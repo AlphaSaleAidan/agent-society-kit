@@ -1,0 +1,13 @@
+#cloud-config
+# EXAMPLE. Paste into "User data" / "Cloud-init" when creating an Ubuntu or Debian server at any provider, after
+# replacing the two placeholders below. On first boot it installs the Agent Society for the server's default user
+# (or root if there is none). Then: ssh in, run `claude` once to sign in, then `society lead`.
+# Log: /var/log/agent-society-setup.log
+#   <REPO_URL>   where you cloned or forked the kit (https://...), e.g. your own fork
+#   <SSH_KEY>    optional: your public key line, so you can log in without a password
+package_update: true
+packages: [curl, git, sudo, python3, nodejs, npm, jq, tmux, rsync]
+ssh_authorized_keys:
+  - "<SSH_KEY>"
+runcmd:
+  - [bash, -c, 'U=$(getent passwd 1000 | cut -d: -f1); U=${U:-root}; su - "$U" -c "git clone <REPO_URL> agent-society-kit && cd agent-society-kit && bash install.sh" > /var/log/agent-society-setup.log 2>&1']
