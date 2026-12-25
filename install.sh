@@ -19,13 +19,22 @@ ln -sf "$kit/society.py" "$bin/society"
 cp "$kit/seats/society-md-writer.md" "$kit/seats/society-sheriff.md" "$HOME/.claude/agents/"
 for s in "$kit"/skills/*/; do mkdir -p "$HOME/.claude/skills/$(basename "$s")"; cp "$s/SKILL.md" "$HOME/.claude/skills/$(basename "$s")/SKILL.md"; done
 
+onpath=yes
 case ":$PATH:" in *":$bin:"*) ;; *)
+  onpath=
   for rc in "$HOME/.bashrc" "$HOME/.zshrc"; do
     [ -f "$rc" ] && ! grep -q 'agent-society-kit PATH' "$rc" && printf '\nexport PATH="$HOME/.local/bin:$PATH"  # agent-society-kit PATH\n' >> "$rc"
   done
-  echo "install: added ~/.local/bin to your PATH. Open a new terminal (or run: export PATH=\"\$HOME/.local/bin:\$PATH\")." ;;
+  echo "install: added ~/.local/bin to your PATH for new terminals." ;;
 esac
 
 "$bin/society" snapshot >/dev/null   # a pristine copy: society repair restores broken kit files from it
 "$bin/society" board >/dev/null
+if command -v claude >/dev/null && claude auth status 2>/dev/null | grep -q '"loggedIn": *false'; then
+  echo "install: note: Claude Code is not signed in: run \`claude\` once and log in before 'society lead', 'grade' or 'rsi'."
+fi
 echo "Agent Society installed. Check: society board   Start: cd <your project> && society lead"
+if [ -z "$onpath" ]; then
+  echo "To use society in THIS terminal, run:"
+  echo "  export PATH=\"$bin:\$PATH\""
+fi

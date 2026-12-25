@@ -88,6 +88,15 @@ p = subprocess.run([sys.executable, os.path.join(KIT, 'society.py'), 'heavy', 's
 assert p.returncode == 7 and 'ran' in p.stdout, (p.returncode, p.stdout, p.stderr)
 assert 'slots are taken' in run('heavy', '--why', ok=False, HEAVY_SLOTS='0', **{k: v for k, v in hv.items()})
 assert 'HEAVY_REMOTE' in run('heavy', '--remote', 'true', ok=False, HEAVY_REMOTE='')
+# a busy host: heavy says what it waits for, gives up at --timeout (exit 75, nothing ran); --now skips the wait
+busy = dict(hv, HEAVY_MIN_IDLE='101')
+p = subprocess.run([sys.executable, os.path.join(KIT, 'society.py'), 'heavy', '--timeout', '2', 'touch', os.path.join(work, 'ran')],
+                   env=dict(env, **busy), capture_output=True, text=True, timeout=60)
+assert p.returncode == 75 and 'waiting' in p.stderr and 'idle' in p.stderr and 'gave up' in p.stderr, (p.returncode, p.stderr)
+assert not os.path.exists(os.path.join(work, 'ran'))
+p = subprocess.run([sys.executable, os.path.join(KIT, 'society.py'), 'heavy', '--now', 'sh', '-c', 'exit 3'], env=dict(env, **busy),
+                   capture_output=True, text=True, timeout=60)
+assert p.returncode == 3, (p.returncode, p.stderr)
 
 # safe-type: a prompt on screen = nothing typed; text in the box = saved to the drafts log first (needs tmux)
 if shutil.which('tmux'):

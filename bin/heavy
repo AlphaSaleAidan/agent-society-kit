@@ -7,7 +7,17 @@
 #                             the folder is copied back (needs rsync + ssh keys). Keep secrets and localhost-only jobs local.
 #   heavy --gpu <cmd ...>     same, on HEAVY_GPU (a machine with an NVIDIA card), after printing its GPU line
 #   heavy --gpu-line          one line: the GPU host's card, load and memory (for a board or a status bar)
-[ $# -ge 1 ] || { sed -n 2,9p "$0"; exit 2; }
+#   heavy --timeout N <cmd>   give up (exit 75) after waiting N seconds for room (default HEAVY_TIMEOUT, 1800); 0 = wait forever
+#   heavy --now <cmd ...>     run it at once (still at nice 15), without waiting for room
+[ $# -ge 1 ] || { sed -n 2,11p "$0"; exit 2; }
+timeout=${HEAVY_TIMEOUT:-1800}
+while :; do case $1 in
+  --timeout) [ $# -ge 3 ] && [ "$2" -ge 0 ] 2>/dev/null || { echo "heavy: usage: heavy --timeout SECONDS <command ...>" >&2; exit 2; }
+             timeout=$2; shift 2 ;;
+  --now) shift; [ $# -ge 1 ] || { echo "heavy: usage: heavy --now <command ...>" >&2; exit 2; }
+         echo "heavy: --now: running at once at nice 15, without waiting for room" >&2; exec nice -n 15 "$@" ;;
+  *) break ;;
+esac; done
 slots=${HEAVY_SLOTS:-3}; minidle=${HEAVY_MIN_IDLE:-30}; minfree=${HEAVY_MIN_FREE_MB:-2048}
 lockdir=${HEAVY_LOCKS:-${TMPDIR:-/tmp}/heavy-$(id -u)}; mkdir -p "$lockdir"
 
@@ -52,13 +62,22 @@ case $1 in
   --why) why=$(busy); [ -z "$why" ] && ! slot && why="all $slots heavy slots are taken"
          [ -z "$why" ] && { echo "free: a heavy job can start now"; exit 0; }; echo "a heavy job would wait: $why"; exit 1 ;;
 esac
-said=
+start=$SECONDS; next=0
 while :; do
   why=$(busy); [ -z "$why" ] && ! slot && why="all $slots heavy slots are taken"
   if [ -z "$why" ]; then
+    [ "$next" -gt 0 ] && echo "heavy: room now, starting after $((SECONDS - start))s" >&2
     if command -v flock >/dev/null; then nice -n 15 "$@"; exit $?; fi   # fd 9 holds the slot until the job ends
     nice -n 15 "$@"; exit $?   # (mkdir slot: freed by the EXIT trap)
   fi
-  [ -n "$said" ] || { echo "heavy: waiting: $why" >&2; said=1; }
-  sleep 5
+  waited=$((SECONDS - start))
+  if [ "$timeout" -gt 0 ] && [ "$waited" -ge "$timeout" ]; then
+    echo "heavy: gave up after ${waited}s waiting for room ($why). Nothing ran. Try later, or: heavy --now <command>" >&2; exit 75
+  fi
+  if [ "$waited" -ge "$next" ]; then   # say what it waits for at once, then once a minute
+    if [ "$timeout" -gt 0 ]; then lim="gives up after ${timeout}s (--timeout N)"; else lim="no time limit"; fi
+    echo "heavy: waiting ${waited}s so far: $why. $lim; --now runs it at once" >&2; next=$((waited + 60))
+  fi
+  s=5; [ "$timeout" -gt 0 ] && [ $((timeout - waited)) -lt 5 ] && s=$((timeout - waited)); [ "$s" -lt 1 ] && s=1
+  sleep "$s"
 done

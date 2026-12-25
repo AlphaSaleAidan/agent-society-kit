@@ -25,6 +25,9 @@ def stub(name, body):
 
 sh('bash install.sh')
 assert os.path.islink(os.path.join(home, '.local/bin/society'))
+# a shell without ~/.local/bin on PATH is told the exact line that makes `society` work in it
+out = sh('bash install.sh', PATH=os.environ['PATH'])
+assert f'export PATH="{home}/.local/bin:$PATH"' in out, out
 assert 'problem' in sh('society repair')                                   # clean install: repair runs
 
 # forced breakage: a protected kit file tampered with, a seat deleted, the command link pointed elsewhere
@@ -78,5 +81,24 @@ assert 'does not parse' in sh(f'mkdir -p {T}/bad && echo "{{" > {T}/bad/theme.js
 out = sh('society theme default'); assert 'reset' in out and not os.path.isdir(os.path.join(env['SOCIETY_HOME'], 'theme'))
 sh(out.split('Undo: ')[1].split()[0] + ' ' + out.split('Undo: ')[1].split()[1] + ' ' + out.split('Undo: ')[1].split()[2])
 assert os.path.isdir(os.path.join(env['SOCIETY_HOME'], 'theme'))
+
+# RSI when Claude is not signed in: one plain line, nothing changed
+nolog = stub('nolog', 'cat >/dev/null; echo "Not logged in - Please run /login"; exit 1\n')
+out = sh('society rsi', ok=False, SOCIETY_RSI_CLAUDE=nolog, SOCIETY_BENCH=better)
+assert 'Claude Code is not signed in' in out and open(brief, 'rb').read() == before, out
+
+# repair on a busy host: says what it waits for and stops at --timeout (a stand-in npm that hangs, its child holding the pipe)
+import time
+fake = os.path.join(T, 'fakebin'); os.makedirs(fake)
+p = os.path.join(fake, 'npm'); open(p, 'w').write('#!/bin/sh\nsleep 120\n'); os.chmod(p, 0o755)
+proj = os.path.join(T, 'proj'); os.makedirs(proj)
+open(os.path.join(proj, 'package.json'), 'w').write('{}'); open(os.path.join(proj, 'package-lock.json'), 'w').write('{}')
+open(os.path.join(env['SOCIETY_HOME'], 'projects'), 'w').write(proj + '\n')
+t0 = time.time()
+out = sh('society repair --timeout 3', ok=False, PATH=fake + ':' + env['PATH'])
+assert time.time() - t0 < 60, time.time() - t0
+assert 'waiting for: npm outdated in proj' in out and 'gave up on' in out and 'ran out of time' in out, out
+assert 'skipped: the kit tests' in out, out
+os.remove(os.path.join(env['SOCIETY_HOME'], 'projects'))
 
 print('all repair / RSI / theme tests passed')

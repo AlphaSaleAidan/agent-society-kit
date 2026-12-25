@@ -7,7 +7,7 @@
   society decide list | serve [port] | --stop    a decision page: one click per question, the expected answer first
   society stuck [--tmux]                     stuck audit: blocked, silent or waiting work, and (with --tmux) panes on a yes/no prompt
   society projects [--html FILE]             project board: one card per project in five columns
-  society heavy [--why | --remote | --gpu | --gpu-line] <cmd ...>   run a heavy job in a queue (bin/heavy)
+  society heavy [--why | --now | --timeout N | --remote | --gpu | --gpu-line] <cmd ...>   run a heavy job in a queue (bin/heavy)
 """
 import html, json, os, re, shlex, subprocess, sys, time, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -362,7 +362,7 @@ p{{margin:0 0 6px}}.n{{color:#0b4f9c}}.m{{color:#6e7781;font-size:13px}}</style>
 
 # ---------- heavy jobs ----------
 def cmd_heavy(args):
-    S.need(args, 'usage: society heavy [--why | --remote | --gpu | --gpu-line] <command ...>')
+    S.need(args, 'usage: society heavy [--why | --now | --timeout N | --remote | --gpu | --gpu-line] <command ...>')
     os.execvp('bash', ['bash', os.path.join(BIN, 'heavy'), *args])
 
 

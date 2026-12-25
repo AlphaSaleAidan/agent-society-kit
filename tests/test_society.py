@@ -43,6 +43,13 @@ assert 'L6' in out
 assert 'two failed grades' in run('check')
 run('report', '1', 'done', 'again', 'out.txt')
 assert 'no "SCORE' in run('grade', '1', SOCIETY_GRADER='cat >/dev/null; echo looks fine', ok=False)
+# not signed in to Claude: one plain line, not "no SCORE line"; checked before the grader runs when the check can tell
+out = run('grade', '1', SOCIETY_GRADER='cat >/dev/null; echo "Not logged in - Please run /login"; exit 1', ok=False)
+assert 'Claude Code is not signed in: run `claude` once and log in' in out and 'SCORE' not in out, out
+signed_out = 'echo \'{"loggedIn": false}\'; exit 1'
+out = run('grade', '1', SOCIETY_AUTH_CHECK=signed_out, SOCIETY_GRADER=f'touch {work}/graded; echo "SCORE: 9/10"', ok=False)
+assert 'not signed in' in out and not os.path.exists(os.path.join(work, 'graded')), out
+assert 'not signed in' in run('lead', '0', ok=False, SOCIETY_CLAUDE='sleep', SOCIETY_AUTH_CHECK=signed_out)
 run('plan', '1', 'plan.md')                                                         # new plan clears L6
 run('report', '1', 'done', 'redone', 'out.txt')
 got = os.path.join(work, 'prompt.txt')
@@ -71,5 +78,12 @@ time.sleep(0.5)
 assert 'already running' in run('lead', '0', ok=False, SOCIETY_CLAUDE='sleep')
 first.kill(); first.wait()
 run('lead', '0', SOCIETY_CLAUDE='sleep')                                            # lock freed when the leader exits
+run('lead', '0', SOCIETY_CLAUDE='sleep', SOCIETY_AUTH_CHECK='echo \'{"loggedIn": true}\'')   # signed in: no stop
+
+# theme: the kit's own themes by kit path or by name, from any folder (work is not the kit). Skipped in a copy without world/.
+if os.path.isdir(os.path.join(KIT, 'world', 'themes', 'night')):
+    assert 'night applied' in run('theme', 'world/themes/night')
+    assert 'night applied' in run('theme', 'night')
+    assert 'night' in run('theme', 'no-such-theme', ok=False)                       # the refusal lists the shipped themes
 
 print('all society tests passed')
