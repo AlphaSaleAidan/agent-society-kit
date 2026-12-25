@@ -7,7 +7,7 @@ Every ask becomes an **order** in a shared ledger; a separate agent writes the p
 a fresh agent that didn't build it grades it; a Sheriff catches lazy or faked work. Eight **laws** ([LAWS.md](LAWS.md)) are
 enforced by the `society` command itself. You watch it all in a papercraft **world** with a **flow map**, on your own link.
 
-**Version:** 0.6.0. What changed: [CHANGELOG.md](CHANGELOG.md); why: [docs/CATCH-UP.md](docs/CATCH-UP.md).
+**Version:** 0.6.0 (on this branch; it becomes the latest release once tagged). What changed: [CHANGELOG.md](CHANGELOG.md); why: [docs/CATCH-UP.md](docs/CATCH-UP.md).
 Coming from the Pierce Skill Kit (archived)? Read [docs/MIGRATING-FROM-PIERCE-KIT.md](docs/MIGRATING-FROM-PIERCE-KIT.md).
 
 ## Quick start
@@ -60,6 +60,8 @@ society lead
 Then tell it: *Use the agent society. Build me a one-page site for a bakery called Crumb from the bakery-landing template.*
 It runs `society order` -> the MD writer's plan with its acceptance test -> the build -> `society report ... done <proof>` ->
 `society grade` (a fresh session scores it; 8/10 passes) -> `society check`. Done when `society board` shows the order `verified`.
+Without Claude you can walk the same steps by hand: `society order "<ask>"`, write a `plan.md` with an "Acceptance test"
+section, `society plan <id> plan.md`, then `society report <id> done "<line>" <proof file>`; only the grade needs a Claude session.
 
 ## See your society
 | You want | Run |

@@ -35,7 +35,7 @@ def say(text, by=None):
 def cmd_say(args):
     S.need(len(args) >= 1 and ' '.join(args).strip(), 'usage: society say "<one line for the leader>"')
     say(' '.join(args))
-    print('in the inbox (nothing typed into any window). The leader reads it with: society inbox')
+    print('Saved in the inbox (nothing typed into any window). The leader reads it with: society inbox')
 
 
 def _inbox_new(show_all=False):

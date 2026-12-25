@@ -11,6 +11,8 @@ export HOME=$T/home UPGRADE_REMOTE=$SRC; unset CLAUDE_CONFIG_DIR LK_CONFIG
 mkdir -p "$HOME" "$T/stub"
 # stubs: crontab writes a file in the temp dir (never the real crontab), no real claude/tmux needed
 printf '#!/bin/sh\nf=%s/crontab; [ "$1" = -l ] && { cat "$f" 2>/dev/null; exit 0; }; t=$(cat); printf "%%s\\n" "$t" > "$f"\n' "$T" > "$T/stub/crontab"
+# the user already has a cron line of his own (an empty crontab trips the old installer's set -e on a box without node)
+printf '0 3 * * * true # my own nightly job\n' > "$T/crontab"
 printf '#!/bin/sh\nexit 0\n' > "$T/stub/claude"; command -v tmux >/dev/null || cp "$T/stub/claude" "$T/stub/tmux"
 chmod +x "$T/stub"/*; export PATH="$T/stub:/usr/local/bin:/usr/bin:/bin"   # no real ~/.local/bin on PATH
 fails=0; ok() { if eval "$2"; then echo "PASS $1"; else echo "FAIL $1"; fails=$((fails+1)); fi; }
@@ -48,7 +50,7 @@ ok "new tools installed (link-check)" '[ -x "$HOME/.local/bin/link-check" ]'
 ok "his skill, orders, briefs intact" '[ "$(cd "$HOME" && sha256sum .claude/skills/my-own-skill/SKILL.md .pierce-skill-kit/orders.tsv .pierce-skill-kit/briefs/b1.md)" = "$mine" ]'
 ok "his settings key + config value kept" '[ "$(jq -r .myOwnKey "$S")" = "keep me" ] && grep -q "^LK_IDLE_MIN=45" "$HOME/.config/pierce-skill-kit/config"'
 ok "his uncommitted edits stashed, not lost" 'git -C "$K" stash list | grep -q "agent-society upgrade" && git -C "$K" stash show -p --include-untracked stash@{0} 2>/dev/null | grep -q "my local note"'
-ok "cron lines detected and left alone" 'grep -q "kit cron lines: $(grep -c pierce-skill-kit <<<"$cron")" "$T/up.log" && [ "$(cat "$T/crontab")" = "$cron" ]'
+ok "cron lines detected and left alone" 'grep -q "my own nightly job" "$T/crontab" && grep -q "kit cron lines: $(grep -c pierce-skill-kit <<<"$cron")" "$T/up.log" && [ "$(cat "$T/crontab")" = "$cron" ]'
 ok "one undo line printed" '[ "$(grep -c "bash ~/.agent-society/backups/.*/undo.sh" "$T/up.log")" = 1 ]'
 
 bash "$B/undo.sh" > "$T/undo.log" 2>&1; rc=$?; sed 's/^/  | /' "$T/undo.log"
