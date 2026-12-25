@@ -109,4 +109,15 @@ if shutil.which('tmux'):
     log = open(os.path.join(home, 'drafts.log')).read() if os.path.exists(os.path.join(home, 'drafts.log')) else ''
     assert 'my long half-written message' in log, (r.returncode, r.stderr, log)
     tx('kill-server')
+# stuck --tmux: a pane on a yes/no prompt is found by its target (tmux 3.4+ turns a tab in -F output into '_', so no tabs there)
+if shutil.which('tmux'):
+    sys.path.insert(0, KIT)
+    import society_tools
+    os.environ['TMUX_TMPDIR'] = tempfile.mkdtemp(); os.environ.pop('TMUX', None)
+    subprocess.run(['tmux', '-f', '/dev/null', 'new-session', '-d', '-s', 'p', '-n', 'my tab', '-x', '120', '-y', '30',
+                    'sh -c "printf \'Bash command\\n Do you want to proceed?\\n 1. Yes\\n 2. No\\n\'; sleep 60"'])
+    time.sleep(0.7)
+    found = society_tools.tmux_prompts()
+    subprocess.run(['tmux', 'kill-server'], capture_output=True)
+    assert found and found[0][0] == 'p:0.0' and found[0][1] == 'my tab' and 'Do you want to proceed' in found[0][2], found
 print('test_tools: all checks passed')

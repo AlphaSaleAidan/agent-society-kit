@@ -241,13 +241,13 @@ BLOCKED_MIN = 20
 def tmux_prompts():
     """(target, first line of the prompt) for every tmux pane showing a yes/no permission prompt now."""
     try:
-        panes = subprocess.run(['tmux', 'list-panes', '-a', '-F', '#{session_name}:#{window_index}.#{pane_index}\t#{window_name}'],
+        panes = subprocess.run(['tmux', 'list-panes', '-a', '-F', '#{session_name}:#{window_index}.#{pane_index}|||#{window_name}'],
                                capture_output=True, text=True, timeout=10).stdout.splitlines()
     except (OSError, subprocess.TimeoutExpired):
         return []
     out = []
     for ln in panes:
-        tgt, _, name = ln.partition('\t')
+        tgt, _, name = ln.partition('|||')   # not a tab: tmux 3.4+ prints a tab in -F output as '_'
         scr = subprocess.run(['tmux', 'capture-pane', '-p', '-t', tgt], capture_output=True, text=True).stdout
         tail = '\n'.join([x for x in scr.splitlines() if x.strip()][-15:])
         m = PROMPT_RE.search(tail)
