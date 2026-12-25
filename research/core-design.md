@@ -1,8 +1,8 @@
 > **Name (the owner 12-02):** the system is now **The Agent Society**: "similar to a swarm but this self functioning society governs its own outcomes and optimizes continuously and grows like a real society". "Council" below is the design-era name, kept as history.
 
-# Council core design (#878 stage 5), draft 11-30 (Harness)
+# Council core design (stage 5), draft 11-30
 
-Spec: plans/harness/1130-council-brainstorm.md (the owner's ask + answers Q1-Q19). Evidence: research/leader-postmortem.md (F1-F12),
+Spec: the owner's brainstorm (his ask + answers Q1-Q19). Evidence: research/leader-postmortem.md (F1-F12),
 research/inventory.md (keep / wrap / replace), and the sourced topic files in research/. Nothing here is built (D5).
 
 ## 1. The shape in one paragraph
@@ -16,15 +16,15 @@ becomes a derived view, plan MDs stay the task format, the Fable gate stays the 
 ## 2. Seats
 | Seat | Wakes on | Writes | Model (Specialist's start table, Q12) | Replaces / wraps today |
 |---|---|---|---|---|
-| Leader | `owner.said`, `ask.ready`, `order.verified`, daily 09:00 | `order.created`, `ask.sent`, `answer.recorded`, daily report card | Fable | the Lead tab; lead-restart / lead-promote retire |
+| Leader | `owner.said`, `ask.ready`, `order.verified`, daily 09:00 | `order.created`, `ask.sent`, `answer.recorded`, daily report card | Fable | the Lead tab; the old restart / promote scripts retire |
 | MD writer | `order.created`, `grade.failed` x2 | `plan.written` (plan MD, acceptance test first), `task.created` (small chunks) | Opus | plan-new / lead-written plans |
-| Specialist | `task.created`, `technique.change`, `task.done`, weekly tick, `scout.tool` | `task.assigned` (tab + model + technique + the guild playbook's skills), `skills.missing` (-> Sheriff), weekly `skills.report`, `skill.adopted`, `skill.archived` | Fable; reads the #653 map, routes via OpenRouter | model-map plugin, jev_router; **also the skill steward (#987, section 8b)** |
+| Specialist | `task.created`, `technique.change`, `task.done`, weekly tick, `scout.tool` | `task.assigned` (tab + model + technique + the guild playbook's skills), `skills.missing` (-> Sheriff), weekly `skills.report`, `skill.adopted`, `skill.archived` | Fable; reads the model map, routes via OpenRouter | model-map plugin, jev_router; **also the skill steward (section 8b)** |
 | Builder tabs | `task.assigned` | `task.reported` (proof paths) | as assigned | today's project tabs ("work as they do now", Q16) |
-| Grader | `task.reported` with proof | `grade.passed` / `grade.failed`: runs the acceptance test, then grades | Fable (society grade, society grade; the owner's routing: Fable grades). Never the builder's session (L9). Builders are mostly Opus, the same Claude family, so where the judge picks between candidates (10b) it is a non-Claude model (Gemini 4 Hydrogen, #653 row 9: 20/20 agreement as plan judge); open question 6 | Fable gate |
+| Grader | `task.reported` with proof | `grade.passed` / `grade.failed`: runs the acceptance test, then grades | Fable (society grade, society grade; the owner's routing: Fable grades). Never the builder's session (L9). Builders are mostly Opus, the same Claude family, so where the judge picks between candidates (10b) it is a non-Claude model (Gemini 4 Hydrogen, model map row 9: 20/20 agreement as plan judge); open question 6 | Fable gate |
 | Code reviewer | `pr.opened` | `review.passed` / `review.changes` | GPT (Q12 start table) | none today |
-| Rust optimizer | `review.passed` (every PR, Q3) | `bench.result`; keeps a rewrite only if the bench gate passes | Haiku 5.5 first, Opus on a fail (#653 row 6: 21/21) | none today |
+| Rust optimizer | `review.passed` (every PR, Q3) | `bench.result`; keeps a rewrite only if the bench gate passes | Haiku 5.5 first, Opus on a fail (model map row 6: 21/21) | none today |
 | Merger (= Release Keeper, 2b) | `review.passed` + `bench.result` + tier check | `pr.merged`, `canary.started`, `rollback.done` | none (script) | today every merge waits for the owner |
-| Monitor | every event + cron logs + tab screens (fallback) | `tab.stale`, `delivery.late`, `usage.over`, `leader.hung` | Muse Ember for triage (#653 row 8: 20/20 with Opus; listed on OpenRouter 11-30) | stuck-check, alert-gate |
+| Monitor | every event + cron logs + tab screens (fallback) | `tab.stale`, `delivery.late`, `usage.over`, `leader.hung` | Muse Ember for triage (model map row 8: 20/20 with Opus; listed on OpenRouter 11-30) | stuck-check, alert-gate |
 | Researcher | `research.asked` | `research.answer` (sources, dates, searched / not found) | Opus | ad-hoc research |
 | Sloth monitor | `task.reported`, `grade.*`, `ask.ready` | `sloth.signal` (deterministic checks first) | deterministic checks; Sonnet only to explain a flag (Q12 named Jev + Sonnet; Jev's endpoint is unverified, see 8) | report-news filter |
 | Sheriff | `sloth.signal`, law-check failures | `charge.filed`, `arrest`, `law.added` | Fable | none today |
@@ -33,11 +33,11 @@ becomes a derived view, plan MDs stay the task format, the Fable gate stays the 
 ### 2b. The six approved seats (UPDATE 2, the owner 11-30: "those are all good I like those all too")
 | Seat | Wakes on | Writes | Model (start) | Takes over |
 |---|---|---|---|---|
-| Intake Clerk | every incoming message: Lead terminal, Duet, Slack, mail | `owner.said` (his exact words, source, time), `order.created` draft; refuses pasted system text (F4); runs the freshness check (L5) before any `ask.ready` | Sonnet (Jev filter once its endpoint is verified) | lead_orders.py auto-orders, the Lead's intake (F4, F7) |
+| Intake Clerk | every incoming message: terminal, chat, phone, mail | `owner.said` (his exact words, source, time), `order.created` draft; refuses pasted system text (F4); runs the freshness check (L5) before any `ask.ready` | Sonnet (Jev filter once its endpoint is verified) | lead_orders.py auto-orders, the Lead's intake (F4, F7) |
 | Herald | `send.requested` | `send.checked` (second-seat check), `send.done`, the daily digest | Fable check, script send | the only seat that sends to people (section 11); caps per tool + recipient class; protected contacts never automatic |
-| Treasurer | `spend.*`, usage-read every 15 min, Stripe revenue daily | `spend.recorded`, `cap.breached` (-> Sheriff, L10), wealth numbers for the Architect | script | usage-pace (#874, its one owner), the money app; "overspending is a crime" (Q9) |
+| Treasurer | `spend.*`, usage-read every 15 min, Stripe revenue daily | `spend.recorded`, `cap.breached` (-> Sheriff, L10), wealth numbers for the Architect | script | usage-pace (its one owner), the money app; "overspending is a crime" (Q9) |
 | Release Keeper | `review.passed` + `bench.result` | `pr.merged`, `canary.*`, `rollback.done` | script | the Merger seat above (same job, the owner's name for it): merge queue, canary judge, real-use on live, auto-rollback (section 10) |
-| Scribe | `order.verified`, `charge.filed`, `law.added`, seat exit | `lesson.added`, `decision.added`, `handoff.written` | Sonnet | memory writes + decisions/ + handoff notes, so nothing is lost on restart (F3); the dated-decision card from #800 |
+| Scribe | `order.verified`, `charge.filed`, `law.added`, seat exit | `lesson.added`, `decision.added`, `handoff.written` | Sonnet | memory writes + decisions/ + handoff notes, so nothing is lost on restart (F3); the dated-decision card |
 | Judge | `appeal.filed` (by the arrested seat or the Leader) | `appeal.upheld` / `appeal.overturned` | a non-Claude model (Gemini 4 Neon, listed 11-30), so it is not the Sheriff's model reviewing itself | none today: a check on false arrests, so the Sloth monitor's false positives (METR saw many from LLM monitors) don't jail good work |
 Guilds (Q18): builder agents per job type (SEO first, then UI, video, phone/Vapi, data, Rust); the Specialist assigns a guild per task.
 
@@ -116,14 +116,14 @@ METR measured reward hacking in 30.4% of o3's RE-Bench runs (39 of 128; stubbing
 4. The Specialist re-assigns the task with one thing changed (L4); the replacement's brief names the charge.
 5. A repeat offender (same law twice in 7 days) gets its seat prompt or technique reworked; if no law covers the failure, the Sheriff drafts one with its test for the Leader to adopt.
 
-## 8b. Skill stewardship: the Specialist's second job (#987, the owner 12-02: "a council agent in charge of making sure all skills are being used, new skills found are utilized and obsolete skills removed ... dont make a new agent")
+## 8b. Skill stewardship: the Specialist's second job (the owner 12-02: "a council agent in charge of making sure all skills are being used, new skills found are utilized and obsolete skills removed ... dont make a new agent")
 No new seat: the Specialist already picks tab + model + skill per task, so it owns the skill list too (core/society/skills.py).
 1. **Use.** Every `task.assigned` names the skills in its guild's `guilds/<lane>/PLAYBOOK.md` Skills table. On `task.done` the tab's proof includes `skills-used.txt` (one skill per line; `skip: <skill> <why>` excuses one). `skills.check_used` lists the playbook skills not used; any = `skills.missing` to the Sheriff.
 2. **Adopt.** A skill the Intelligence Agency's Scout finds (or one newly installed) goes Scout -> Integrator (Tool Lab) wires it into the right PLAYBOOK.md Skills table + the router -> RSI Examiner proves it on one real task -> `skill.adopted`.
 3. **Retire.** Unused 30 days, in no playbook, not brand new, or superseded by a named twin: archive-first (`mv` to `~/.claude/skills-archive/`, undo = the reverse `mv`), never delete; plugin skills go with their plugin, not one by one.
 4. **Weekly report** (`python3 -m society skills <out.md>`): most used, adopt candidates, playbook skills unused 30 days, missing, retire candidates, likely duplicates. Dry-run until the lead turns the archive pass live.
 
-## 8. Specialist: model choice via the #653 map and OpenRouter
+## 8. Specialist: model choice via the model map and OpenRouter
 - Table: plans/skillkit/models-1124/map-v2.md (76 jobs -> specialist; 16 benches, most of 20 real samples, the Rust bench 21 tasks). A task's `kind` maps to a row; unknown kinds fall back to Opus on quota.
 - Cheap/specialist calls go through OpenRouter (key your secrets folder, never pasted); Claude seats stay on the Claude accounts, paced by usage-pace (#874).
 - Live check 11-30 (research/openrouter-check-1130.txt): 6 of 10 mapped models listed with prices (the GLM 5.3 flash hit was a wrong fuzzy match, so NOT FOUND); Jev, Decider and Reflex are not in the chat-model list and their endpoints were not tested, so no seat relies on them until checked. **OpenRouter credit: ~$9 of $60 left**, so volume routing needs the owner's top-up decision.
@@ -198,7 +198,7 @@ the owner 11-30: "I want to try and make this more primarily Rust-based for a lo
 | job (transcript) | all tokens processed (input + cache + output) | tool output tokens (first time) | of which Read | R1 dedupe | R2 outline | R3 trim | saved (first time) | saved % of tool output | carried saving, upper bound (saved x later turns) | carried saving % of all tokens |
 |---|---|---|---|---|---|---|---|---|---|---|
 | a client project (522 turns) | 72,919,193 | 202,792 | 37,688 | 1,011 | 0 | 48,992 | 50,003 | 25% | 12,211,413 | 17% |
-| Local Sites #817 free-site pitch (808 turns) | 90,778,588 | 94,383 | 16,816 | 105 | 6,391 | 14,265 | 20,763 | 22% | 5,976,869 | 7% |
+| a free-site pitch (808 turns) | 90,778,588 | 94,383 | 16,816 | 105 | 6,391 | 14,265 | 20,763 | 22% | 5,976,869 | 7% |
 
 Bases (each number is a share of a different total):
 - 0.1-0.3% = first-time tool output / all tokens processed (input + cache + output).
@@ -236,15 +236,15 @@ Reading: first-time tool output is only about 0.1-0.3% of everything a job proce
 - World design note (UPDATE 1, the owner 11-30: "public view is fine no one will find our site tbh"): the public read-only world view shows full names and real revenue, with no masking. It reads the ledger read-only; watching can never change real work.
 
 ## 15. Guilds, by job type (UPDATE 7, the owner 11-30: "I think we need more guilds for website creation and maybe some other special and specific tool")
-The Specialist assigns one guild per task. Every guild: builds on Opus 5.5 (high effort) unless the #653 map names a cheaper specialist for that step; grades with Fable 5.2 (society grade, blind); real-use first for anything with a UI. "Bar" = what the Grader requires before `grade.passed`. Skills are the box's installed skill names.
+The Specialist assigns one guild per task. Every guild: builds on Opus 5.5 (high effort) unless the model map names a cheaper specialist for that step; grades with Fable 5.2 (society grade, blind); real-use first for anything with a UI. "Bar" = what the Grader requires before `grade.passed`. Skills are the box's installed skill names.
 | Guild | Job type | Skills | Model notes | Bar |
 |---|---|---|---|---|
 | Web: marketing / landing | new landing or marketing site | website-build, taste-core, frontend-design, design-motion-principles, copywriting, cro | Opus build; Fable visual grade | real-use pass + >= 8/10, up to 15 grade rounds for visuals going to the owner (STANDARDS) |
 | Web: ecommerce store | product pages, cart, checkout | website-build, stripe:stripe-best-practices, analytics, cro | Opus; checkout tested with test cards only (stripe:test-cards) | real-use incl. a test checkout; >= 8 |
 | Web: web app / dashboard | logged-in apps, admin, dashboards | vercel:nextjs, supabase, dataviz, webapp-testing | Opus | real-use full click-through with real-shaped data (--auth) ; >= 8 |
 | Web: remake / redesign | rebuild an existing site | redesign, impeccable, reverse-engineer-anything, website-build | Opus | change must be structural (house rule) + side-by-side vs old; >= 8 |
-| Web: local-business sites | small-business sites + set-prep | set-prep, website-build, seo-local, seo-schema | Opus build; Haiku 5.5 for the pre-send screenshot check (#653 row 11) | real-use + local SEO checks; >= 8 |
-| Web: SEO | audits, fixes, content briefs | seo, seo-technical, seo-content, seo-schema, seo-geo | Opus; Gemini 4 Hydrogen as plan judge (#653 row 9) | scripted audit passes (Lighthouse SEO >= 90, valid schema) |
+| Web: local-business sites | small-business sites + set-prep | set-prep, website-build, seo-local, seo-schema | Opus build; Haiku 5.5 for the pre-send screenshot check (model map row 11) | real-use + local SEO checks; >= 8 |
+| Web: SEO | audits, fixes, content briefs | seo, seo-technical, seo-content, seo-schema, seo-geo | Opus; Gemini 4 Hydrogen as plan judge (model map row 9) | scripted audit passes (Lighthouse SEO >= 90, valid schema) |
 | Web: copy | page copy, emails' text | copywriting, copy-editing | Opus/Sonnet | blind head-to-head vs the previous version and the best public page; must win and not be longer (STANDARDS regression gate) |
 | Web: motion / 3D | animation, 3D scenes | design-motion-principles, animate, gsap-*, hyperframes | Opus | element screenshots/video at real size; motion audit clean; >= 8 |
 | Tool: phone / Vapi | voice agents | vapi-voice-ai:* (create-assistant, simulations, vapi-prompt-builder) | Opus prompt; Vapi models per the assistant | Vapi simulations suite passes; >= 8 on transcripts |
@@ -253,8 +253,8 @@ The Specialist assigns one guild per task. Every guild: builds on Opus 5.5 (high
 | Tool: iOS / Expo apps | mobile apps | animate-expo, swiftui-specialist, phone-qa, device-interaction | Opus | device/simulator walk on a phone + TestFlight build by tag (github-ops) |
 | Tool: payments / Stripe | Stripe flows, payouts | stripe:* skills | Opus | test mode only; any live-money change is T3 (section 10) |
 | Tool: email + SMS | sequences, transactional | emails, resend, sms, email-best-practices | Opus/Sonnet | drafts only; the Herald alone sends (section 11) |
-| Tool: data / scrapers | scrapes, enrichment, row loops | apify-ultimate-scraper, research | GLM 5.3 flash / Mistral Small / Jev per #653 rows 2, 12 (ids re-checked at start) | sample of 20 rows checked against the source |
-| Tool: Rust | hot paths, Rust services | (Rust optimizer seat, section 9) | Haiku 5.5 first, Opus on a fail (#653 row 6) | differential test + bench gate (section 9) |
+| Tool: data / scrapers | scrapes, enrichment, row loops | apify-ultimate-scraper, research | GLM 5.3 flash / Mistral Small / Jev per model map rows 2, 12 (ids re-checked at start) | sample of 20 rows checked against the source |
+| Tool: Rust | hot paths, Rust services | (Rust optimizer seat, section 9) | Haiku 5.5 first, Opus on a fail (model map row 6) | differential test + bench gate (section 9) |
 A task the Specialist can't map to a guild goes to the "unknown type" playbook (section 18).
 
 ## 16. Intelligence Agency, under RSI (UPDATE 7: "a special CIA/ special research group to minitor new tools and develop tools for us to use, they can also post on my github as me with their tools if they are actually impressive, they also need to look for new tools to integrate")
@@ -266,7 +266,7 @@ A task the Specialist can't map to a guild goes to the "unknown type" playbook (
 **Publishing on the owner's GitHub (the owner's account), as him:** allowed by his words, only when ALL hold: (1) a blind Fable grade >= 9/10 on usefulness and code quality; (2) the Sheriff's scan is clean: gitleaks + trufflehog over the full history (no secrets), a PII scan (no client names, emails, phone numbers, revenue, internal paths), no client code; (3) the Examiner reproduces it from a clean clone (install + tests pass); (4) a license and README are present. Publishing is an outward action, so it goes through the Herald: at most 1 publish a day, listed in the daily digest, and the repo starts private and is flipped public by the Herald only after the checks pass. Never: forks of client code, anything a partner asked us to keep private, anything with a dependency on our private repos.
 
 ## 17. Homeland Security (UPDATE 7: "a homeland security to check for any breaches or potentialholes in our securtity - there i a github repo for red team we can use as that agent")
-**Scope:** only systems we own and run: our GitHub repos, this box's services and ports, our keys in your secrets folder (checked for leaks, never printed), our live sites and previews, our own AI agents (Duet connector, Vapi agents, the council). Out of scope unless the owner opts in: client infra (standing rule: off-limits to side projects), any third-party or client system we don't host. Non-destructive by default: no DoS, no data writes, rate-limited probes against production, exploit attempts only on previews/copies.
+**Scope:** only systems we own and run: our GitHub repos, this box's services and ports, our keys in your secrets folder (checked for leaks, never printed), our live sites and previews, our own AI agents (the phone connector, Vapi agents, the council). Out of scope unless the owner opts in: client infra (standing rule: off-limits to side projects), any third-party or client system we don't host. Non-destructive by default: no DoS, no data writes, rate-limited probes against production, exploit attempts only on previews/copies.
 | When | What runs |
 |---|---|
 | after every merge (Release Keeper event) | secret scan of the diff (gitleaks), dependency audit, the red-team agent against the PR's preview |
@@ -280,7 +280,7 @@ A task the Specialist can't map to a guild goes to the "unknown type" playbook (
 | vxcontrol/pentagi | 35,340 | 2026-10-22 | MIT | self-hosted multi-agent autonomous pentest of a target you describe in plain words | Go service + Docker; works with 10+ providers, an OpenAI-compatible gateway or local models | metered (or a local model, slower) |
 | GreyDGL/PentestGPT | 16,687 | 2026-07-14 | MIT | agentic pentest framework (recon, exploitation steps, reporting) | `make install` (uv); can run through the Claude Code CLI or Codex CLI, so it can use our Claude subscription instead of API keys; Docker flow bundles both CLIs | Claude quota, no API spend (paced by usage-pace, #874) |
 | 0x4m4/hexstrike-ai | 14,020 | 2026-08-03 | MIT | an MCP server that hands an agent 150+ security tools (scanners, recon) | Python, `pip install -r requirements.txt`; our seats would call it over MCP | Claude quota for the agent; the tools are local |
-| promptfoo/promptfoo | 27,865 | 2026-11-30 | MIT | red-teams LLM apps and agents (prompt injection, jailbreaks, data leaks): for our Duet connector, Vapi agents and the council itself | Node CLI, config file per target | the model calls it makes (OpenRouter, capped) |
+| promptfoo/promptfoo | 27,865 | 2026-11-30 | MIT | red-teams LLM apps and agents (prompt injection, jailbreaks, data leaks): for our phone connector, Vapi agents and the council itself | Node CLI, config file per target | the model calls it makes (OpenRouter, capped) |
 Excluded: aliasrobotics/cai and Azure/PyRIT (archived). The scheduled scanners stay as listed above (nuclei, gitleaks, trufflehog): they are not agents and cost nothing.
 **Pick: Strix** for the red-team agent: the most active (committed today), Apache-2.0, built for exactly "probe our apps for holes", runs sandboxed in Docker. Its catch is metered API calls, so it needs a dollar cap the owner sets. **If the owner wants no API spend: PentestGPT** on our Claude subscription (older, last commit 07-14). **promptfoo** is the second tool either way, for testing our own AI agents.
 
@@ -306,46 +306,17 @@ Every order gets a playbook from the Intake Clerk (by job type) and the MD write
 | Blocked on a third party | waiting on a client, vendor, login | `blocked.3p` with what and from whom -> order waiting-3p, the tab moves to its next task (never sits idle) -> chase date set; the Monitor chases on that date |
 | Failed grade after N rounds | 2 failed grades (L4) | `technique.change`: the Specialist changes one thing (model, technique, task size); after 2 more fails the Leader escalates with the grader's fix list (no endless loops) |
 | Urgent hotfix lane | prod down, security high/critical, the owner says urgent | skips the queue and the Rust step; still review + canary + rollback; one hotfix at a time per project |
-| Usage pause | usage-pace says an account is over its line | move to the account with room first (#874, 11-30), pause only if none has room; deadline jobs never pause (they move) |
+| Usage pause | usage-pace says an account is over its line | move to the account with room first, pause only if none has room; deadline jobs never pause (they move) |
 | Rollback | canary breach or a bad merge found later | Release Keeper rolls back by API -> `rollback.done` -> the guild gets a fix task in the hotfix lane -> rating penalty (live bug, 10b) |
 
 ## 19. Every message saved, every ask on the job board, every delivery acked (UPDATE 9, law L17-L19)
 the owner 11-30: "often times i will send a message while the leader is working but it get forgotten. every message i send needs to be saved, and if it has an ask associated with it needs to go on a job board that all agents can refer to."
-**L17 Save every message.** Every the owner message on every channel (Lead terminal including mid-turn typing, Duet, Slack, mail) is appended verbatim to `messages.jsonl` with time and channel the moment it arrives, by the Rust ledger's intake (section 10d), NOT by a hook inside one Claude session. The capture sits at the transport: the leader's terminal input (the fixed dtach socket, section 4), the leader-bridge (Slack/Duet), the mail fetch. Machine lines (tab reports, alerts) never go into the leader's input at all: they are ledger events, so the log can't confuse them with the owner.
-**L18 Every ask is a job-board row within 1 minute, owned within 15.** The Intake Clerk reads each saved message; any ask becomes a row on the job board in his exact words (the ledger's `order.created`, shown as orders.tsv and the Slack board) within 1 minute. A row needs an owner (seat or guild) and a next step within 15 minutes. An ask with no row, or a row with no owner/next step after 15 min, is a Sheriff charge against the Intake Clerk / Leader. The board is the one list every seat and tab reads; nobody keeps a private list.
-**L19 Every delivery is acked.** Every message to a tab (lead-say today) is an event with an id; the tab's runtime acks it when the text is actually in the tab's conversation. No ack in 5 min = resend once + `delivery.late` alert to the Monitor; a tab that is dead (no process, or a restarted pane) gets its pending messages replayed when it comes back, from the ledger.
+**L17 Save every message.** Every the owner message on every channel (terminal including mid-turn typing, chat, phone, mail) is appended verbatim to `messages.jsonl` with time and channel the moment it arrives, by the Rust ledger's intake (section 10d), NOT by a hook inside one Claude session. The capture sits at the transport: the leader's terminal input (the fixed dtach socket, section 4), the chat bridge, the mail fetch. Machine lines (tab reports, alerts) never go into the leader's input at all: they are ledger events, so the log can't confuse them with the owner.
+**L18 Every ask is a job-board row within 1 minute, owned within 15.** The Intake Clerk reads each saved message; any ask becomes a row on the job board in his exact words (the ledger's `order.created`, shown as orders.tsv and a chat board) within 1 minute. A row needs an owner (seat or guild) and a next step within 15 minutes. An ask with no row, or a row with no owner/next step after 15 min, is a Sheriff charge against the Intake Clerk / Leader. The board is the one list every seat and tab reads; nobody keeps a private list.
+**L19 Every delivery is acked.** Every message to a tab is an event with an id; the tab's runtime acks it when the text is actually in the tab's conversation. No ack in 5 min = resend once + `delivery.late` alert to the Monitor; a tab that is dead (no process, or a restarted pane) gets its pending messages replayed when it comes back, from the ledger.
 **Shown in the world view:** the job board is a building in the world (rows as notice cards, colour by state), read-only like the rest (section 13).
 
-**The 11-30 failures, traced (evidence read 11-30T22:4xZ):**
-| Failure | Evidence | Root cause | Law that prevents it |
-|---|---|---|---|
-| the owner's messages not saved | the owner's-words log has no line after 11-30T19:18Z, while the owner sent the Lead 34 messages 19:03-22:38Z (20 typed, 14 typed mid-turn) in session A (the session transcript shows them) | TWO LEADS (F1 again): the owner types into session A; `is-lead` / lead.sock point at session B (the one started by the 10:00 lead-restart, on its own socket). The save hook (lead-hooks.py prompt -> lead_orders.py) runs only where is-lead says, so it never ran in the owner's session | L1 (one leader, fixed socket, no daily restart) + L17 (capture at the transport, not in a session hook) |
-| 3 lead messages lost to a dead tab | lead-say.log: Ops was sent lines at 22:31:19, 22:39:29 and 22:39:48Z; the lead reports Ops died at 22:36 and the messages were lost; lead-say logs "sent" when it has typed into the pane, with no check the tab read it | delivery without ack; a dead or restarting pane swallows the text | L19 (ack in 5 min, else resend + alert; replay to a revived tab from the ledger) |
-| Reports and alerts reach the wrong session | lead-say types into lead.sock = the 10:00 session, not the one the owner reads | machine lines typed into a terminal, addressed by a socket name | L17's rule: machine lines are ledger events, never typed into the leader |
-
-## 20. Ops = the Hands seat (UPDATE 10, the owner 11-30: "write a solve for the ops tab and lets get it fixed and plan to use ops and duet in the harness too")
-| | |
-|---|---|
-| Does | the ONLY seat that drives the owner's logged-in Chrome (the bot Chrome / his real Chrome per the 11-30 memory), his Mac, Gmail/Zoho/Slack web, and box chores; takes jobs from the job board (L18), never from chat |
-| Hands off | every outbound message (email, SMS, Slack/DM to a person, form submit that sends) is a `send.requested` event to the Herald (section 11); Ops only drafts and clicks "send" after `send.checked` |
-| Identity | acts as the owner only inside the jobs on the board; anything only he can do (bank, SSN, signing, Stripe activation, passwords, Mac permission switches) goes back to his list as DO (only you) (order-v2 rule + the #862 fix 11-30) |
-| Watched by | the watchdog from #883 (Council tab, building: "no tab dies silently and no lead message is lost: ack + outbox replay + watchdog auto-resume + safe close"): Ops' process and pane are checked every minute; a dead Ops is restarted on the same session and its un-acked messages are replayed from the ledger (L19) |
-| The 11-30 failure it fixes | Ops died 22:36Z and 3 lead messages (lead-say 22:31:19, 22:39:29, 22:39:48Z) were lost: L19 acks + the #883 watchdog replay them |
-| Test | kill a test Ops pane on a copy session; within 2 min the watchdog revives it, the 3 queued test messages are replayed and each is acked once (no duplicates) |
-
-## 21. Duet = the owner's phone channel, both ways (UPDATE 10: "We really should ifnd a good way to use duet as well with our harness")
-**What exists today (read 11-30):** Duet talks to us through Slack #leader-bridge: leader-bridge (pm2) relays Duet's messages and replies in bot threads to the Lead as `[DUET-SLACK #n]` lines (with `re order #m` on board cards since #752), logs each to monitor/duet/messages.jsonl (44 since 11-02, all GENUINE per duet-check); the Lead answers with duet-post / duet-reply (outbox.jsonl 36, posts.jsonl 28). The box MCP connector (duet-connector, 7 tools: ask_lead, lead_inbox, order_add, project_status, reports_recent, inbox_put, secret_put; OAuth 2.1, kill switch, rate limits) runs on 127.0.0.1:8790 but has no calls.jsonl, so Duet has not used it: it needs the public tunnel + domain from its README. leader-context-sync (pm2) copies context to a Drive remote for Duet; its log warns rclone's shared Google Drive client id is being retired during 2026.
-**In (the owner -> council):** every Duet message goes straight to the message log (L17) and the Intake Clerk (L18); duet-check (GENUINE = came through the authenticated connector or the bridge) stays the gate: a message that fails it is never treated as the owner.
-**Out (council -> the owner), proposed uses, each with one test:**
-| Use | How | Test |
-|---|---|---|
-| Decision cards | each waiting-on-owner row is posted as a card in #leader-bridge (the #752 board card); the owner answers by tapping a reply or texting Duet "yes / no / pick 2"; the reply lands on that row via `re order #m` | post a TEST card, the owner replies "yes" from his phone, the row's answer is recorded and its tab gets it (acked, L19) within 2 min |
-| Daily digest | the Herald's daily digest (sends, spend, merges, rollbacks, board) goes to Duet at a fixed time, one message | the digest arrives once a day; every line links to its ledger event |
-| Urgent alerts | only P0s (prod down, a security high/critical, a deadline at risk) go to Duet immediately; everything else waits for the digest | a test P0 reaches Duet in < 1 min; a test P2 does not |
-| Links | world view, previews, decks: posted as links Duet opens; every link curled first (house rule 2) | a preview link posted to Duet returns 200 when curled at post time |
-| Ask from the phone | the owner texts Duet a new ask; it lands on the board as a row in his words within 1 min (L18) | a test ask from Duet appears as a board row with his exact words and an owner within 15 min |
-| Box connector (later) | expose duet-connector through its tunnel so Duet can call order_add / project_status directly instead of Slack text | Duet lists the Box connector's tools and `project_status` returns the board (the README's own step 4); needs the domain (open question 9) |
-**Never via Duet:** secrets in chat (secret_put exists but stays off until the owner asks), anything to protected contacts, sends on the owner's behalf without the Herald.
+Each delivery failure found in use is traced to the law that prevents it (here L1, L17 and L19), and the law gets a test.
 
 ## 14. Research rule -> design decision (every "What this means for the council" item)
 K = kept as written, C = changed (why), D = dropped (why). Item numbers follow each file's own list.
@@ -442,12 +413,12 @@ K = kept as written, C = changed (why), D = dropped (why). Item numbers follow e
 - Q3 default: hold T3 (payments, sends, migrations, auth, infra) for the owner's tap until the council has 2 clean weeks; then T3 goes automatic behind the second-seat check, caps and digest.
 - Q4 default: a human OK on each RSI harness upgrade for the first month, then automatic.
 - Q5 default: minimal core slice first (v0: ledger, lock, message log, grader, board), must win the head-to-head before more seats.
-- Q6 default: Fable stays the final grader; GPT (gpt-run) grades rounds and best-of-N picks, as the 12-01 GPT-first line already does.
+- Q6 default: Fable stays the final grader; GPT grades rounds and best-of-N picks, as the 12-01 GPT-first line already does.
 - Q7 default: the bracketed numbers as written (20 emails, 10 SMS, $50 Stripe, $25 ads, $5 OpenRouter a day; 10 auto-merges per project a day; best-of-N for client work or >2 h at 10% of weekly usage; RSI 5%, 20 replays a day).
 - Q8 default: PentestGPT (no API spend) until the owner names a repo or OKs Strix with a dollar cap.
-- Q9 default: keep Duet on Slack only; no domain buy or tunnel login until the owner asks.
+- Q9 default: the phone channel stays on chat only; no new domain or public tunnel until the owner asks.
 
-1. OpenRouter top-up for the Specialist: about $9 left of $60. **Answered 12-01T07:23, the owner: "15+auto"** ("Open router should be on auto top up so if we ever drop it will instantly buy ... we can buy another $15 right now"). Balance 12-01T07:3xZ: $9.05 left of $60. Purchase + auto top-up are clicks on openrouter.ai/settings/credits (card on file; no API for it), so they stay with the owner.
+1. OpenRouter top-up for the Specialist: answered by the owner (top up now and turn on auto top-up). Buying credit is a click in the provider's billing page, so it stays with the owner.
 2. Head-to-head: OK to run 10 randomly drawn orders twice on copies (doubles usage for those orders), and do you want to swap any?
 3. Tier 3 auto-merge (payments, sends, migrations, auth, infra): the research says a rollback can't undo these; you said everything auto. Keep T3 automatic behind the second-seat check + caps + digest, or hold T3 for you?
 4. RSI ships: a human OK on each harness upgrade for the first month (research advice), or fully automatic from day one?
@@ -455,4 +426,4 @@ K = kept as written, C = changed (why), D = dropped (why). Item numbers follow e
 6. Grader model: your routing says Fable grades; the research says a judge should differ in model family from the builder (most builders are Claude). Keep Fable as the Grader and use a non-Claude judge only for best-of-N picks (proposal), or move grading off Claude?
 7. Numbers to set (proposals in brackets): daily send/spend caps [20 emails, 10 SMS, $50 Stripe, $25 ads, $5 OpenRouter], auto-merges per project per day [10], best-of-N "high value" threshold [client work or >2 h], best-of-N share [10% of weekly usage], RSI share [5%] and replays [20/day].
 8. Homeland Security red-team repo: pick from the shortlist in section 17 (my pick Strix with a dollar cap per run; PentestGPT if no API spend), or name the repo you meant.
-9. Duet's box connector: buy/assign the domain and run `cloudflared tunnel login` once so Duet can call the connector directly (README), or keep Duet on Slack only?
+9. The phone connector: give it a domain and a public tunnel so it can call the council directly, or keep it on chat only?

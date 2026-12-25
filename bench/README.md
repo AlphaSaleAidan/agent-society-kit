@@ -1,4 +1,4 @@
-# Society bench (#1010)
+# Society bench
 
 A fixed set of 26 real-shaped tasks (12 in v1 + 8 hard in v2 + 6 hard in v3) the Society can be assigned, each with a runnable acceptance check. It tells us which guild x model
 does which kind of work well, before real jobs are handed out.
@@ -42,7 +42,7 @@ does which kind of work well, before real jobs are handed out.
 - Cost per run: tokens per task from the Codex event stream, plus the GPT week % before/after in the run report.
 
 ## Rules
-- First runs are GPT only (account b stays under its 75% cap, #1009). Claude models join only with a usage OK.
+- First runs are GPT only, kept under a weekly usage cap. Claude models join only with a usage OK.
 - Every check was run on the untouched inputs first and fails there (sanity); a check that a correct answer can't pass is a bench bug,
   fixed with a new hash, never by editing results.
 - Next: 2-3 GPT models for the first head-to-head, then held-out tasks drawn from verified orders (core-design 10c), which builders never see.

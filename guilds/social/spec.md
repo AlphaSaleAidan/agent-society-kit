@@ -1,4 +1,4 @@
-# Guild "Social" section: spec (#954, 12-02)
+# Guild "Social" section: spec (12-02)
 
 **Recommendation:** Build Social on top of **Post for Me** ($10 a month). It already covers Instagram and TikTok, and it has passed TikTok's audit. Our Instagram connector is already written against it, so the only missing step is creating the account and storing its key. Going direct to the networks only pays off later, and TikTok's rules block a one-person direct app anyway (see row 2).
 

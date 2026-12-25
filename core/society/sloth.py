@@ -13,7 +13,7 @@ FLAG_ACTION = {'building, no report for 3 h+': 'nudge', 'last message to the tab
                'no owner after 15 min (L18)': 'propose-owner'}
 
 def owners_by_project(orders_rows):
-    """Most frequent owner tab per project in the order history; 'lead' asks (chores, mail, calls) go to Ops, the Hands seat (core-design 20)."""
+    """Most frequent owner tab per project in the order history; 'lead' asks (chores, mail, calls) go to Ops, the hands-on seat."""
     from collections import Counter
     c = {}
     for o in orders_rows:

@@ -1,6 +1,6 @@
-# Studio guild: film and voice creation (brainstorm, #954 UPDATE 1, 12-02)
+# Studio guild: film and voice creation (brainstorm, 12-02)
 
-Drafted on GPT (gpt-run read, gpt-6.2-astra) from our skill files. Each tactic names the skill it comes from. Where a tool is marked "box", it comes from our tool inventory rather than a skill file.
+Drafted by a model from our skill files. Each tactic names the skill it comes from. Where a tool is marked "box", it comes from our tool inventory rather than a skill file.
 
 **Goal:** Studio turns a brief into a finished film: voices cleared, captions checked, QC passed. It hands that film to the Social guild as a draft that still needs the owner's approval. Social owns the plan, the approval, the posting and the results.
 
@@ -51,7 +51,7 @@ Social files it in Posts as a draft. the owner approves that exact version befor
 - **Before cloning or converting a voice:** the owner's consent is on file. (performance-voice-conversion)
 - **Before handoff:** an independent QC pass on the real export, including caption timing. (video-qc-reviewer)
 
-## n8n map lane (for Harness #970)
+## n8n map lane
 `Social.Idea → Studio.Brief → Studio.Storyboard → [GATE the owner sign-off + cap] → Studio.Generate|Shoot → Studio.Edit → Studio.Voice → [GATE consent] → Studio.Captions → Studio.QC → [GATE QC pass] → Social.Posts(draft) → [GATE the owner approve] → Social.Publish → Social.Outcomes → Social.Idea`
 
 ## Open questions for the owner
