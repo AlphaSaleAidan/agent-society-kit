@@ -51,7 +51,7 @@ Spend cap: $0 (Stripe sandbox only; no live charges; no label purchase without t
 
 ## Do / Don't
 - Do use Checkout Sessions for one-time payments and a separate sandbox for development. Source: ~/.claude/plugins/cache/claude-plugins-official/stripe/0.11.17/skills/stripe-best-practices/SKILL.md.
-- Do use restricted API keys (rk_) rather than secret keys, and never paste a key value anywhere. Source: same stripe-best-practices file ("API key default"); ~/.claude/CLAUDE.md rule 6.
+- Do use restricted API keys (rk_) rather than secret keys, and never paste a key value anywhere. Source: same stripe-best-practices file ("API key default").
 - Do validate Product/Offer JSON-LD and avoid deprecated types. Source: ~/.claude/skills/seo-schema/SKILL.md.
 - Do run the whole purchase flow in Playwright and wait for networkidle before inspecting. Source: ~/.claude/skills/webapp-testing/SKILL.md.
 - Do fetch the order email back and curl its links before calling it done. Source: ~/.claude/CLAUDE.md rules 1, 2 and 7.

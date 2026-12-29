@@ -11,7 +11,7 @@
 // ---------------------------------------------------------------------------------------------------------------
 
 /** mulberry32: fast seeded PRNG, returns () => [0, 1). */
-// LOCAL PATCH (The Agent Society, #983 UPDATE 12): baked prints. A page may set globalThis.__paperBake to record every
+// LOCAL PATCH (The Agent Society, UPDATE 12): baked prints. A page may set globalThis.__paperBake to record every
 // print in build order (mode 'record') or to replay them from a pre-baked WebP atlas (mode 'replay', see world/bake.js).
 // Any disagreement in order or kind drops back to live printing, so a stale bake is slower, never wrong.
 export function bakeStep(kind, live) {

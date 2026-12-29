@@ -1,5 +1,5 @@
 // papercraft / templates / popup-3d / harness.js
-// LOCAL PATCHES (The Agent Society, #983 UPDATE 4, speed): pixel-ratio cap and frame cap / hidden-tab pause, marked
+// LOCAL PATCHES (The Agent Society, UPDATE 4, speed): pixel-ratio cap and frame cap / hidden-tab pause, marked
 // 'LOCAL PATCH' below. Everything else is the kit's harness as shipped.
 // The FIXED harness of a pop-up world seen from inside: renderer, camera, paper, the printed-ground sheet, placement of
 // pieces on hinges (popup), light and moods, the macro lens, the flat-stack choreography, input, walking over the walk
@@ -361,7 +361,7 @@ export function createHarness({ bounds = { x0: -64, x1: 64, z0: -62, z1: 38 }, g
       const mask = P2.tileNoise(256, 9, rnd), at = (x, y) => mask[(Math.floor(y / H * 256) & 255) * 256 + (Math.floor(x / W * 256) & 255)];
       for (let k = 0, N = Math.round(n * dens); k < N; k++) { const x = rnd() * W, y = rnd() * H; if (rnd() > (at(x, y) > threshold ? inside : outside)) continue; fn(x, y); }
     };
-    const cg = P2.bakeStep('ground', () => {   // LOCAL PATCH (#983 UPDATE 12): the printed ground can come from the baked atlas
+    const cg = P2.bakeStep('ground', () => {   // LOCAL PATCH (UPDATE 12): the printed ground can come from the baked atlas
     draw({ g, W, H, ppu, X, Z, rnd, washes, torn, band, ribbon, bandOf, line, drifts, water });
     g.globalCompositeOperation = 'multiply'; g.fillStyle = g.createPattern(paper.sheet, 'repeat'); g.fillRect(0, 0, W, H); // the paper shows through
     return c; });

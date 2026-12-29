@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# heavy <cmd ...> - a queue for heavy jobs (builds, test suites, browser screenshots, renders) so parallel agents don't
+# starve the machine: at most HEAVY_SLOTS (3) run at once, each at nice 15, and a job waits while the CPU is under
+# HEAVY_MIN_IDLE % idle (30) or under HEAVY_MIN_FREE_MB of RAM is available (2048).
+#   heavy --why               why a job would wait right now (exit 1), or "free" (exit 0); runs nothing
+#   heavy --remote <cmd ...>  run it on HEAVY_REMOTE (an ssh host you own): this folder is copied there, the command runs,
+#                             the folder is copied back (needs rsync + ssh keys). Keep secrets and localhost-only jobs local.
+#   heavy --gpu <cmd ...>     same, on HEAVY_GPU (a machine with an NVIDIA card), after printing its GPU line
+#   heavy --gpu-line          one line: the GPU host's card, load and memory (for a board or a status bar)
+#   heavy --timeout N <cmd>   give up (exit 75) after waiting N seconds for room (default HEAVY_TIMEOUT, 1800); 0 = wait forever
+#   heavy --now <cmd ...>     run it at once (still at nice 15), without waiting for room
+[ $# -ge 1 ] || { sed -n 2,11p "$0"; exit 2; }
+timeout=${HEAVY_TIMEOUT:-1800}
+while :; do case $1 in
+  --timeout) [ $# -ge 3 ] && [ "$2" -ge 0 ] 2>/dev/null || { echo "heavy: usage: heavy --timeout SECONDS <command ...>" >&2; exit 2; }
+             timeout=$2; shift 2 ;;
+  --now) shift; [ $# -ge 1 ] || { echo "heavy: usage: heavy --now <command ...>" >&2; exit 2; }
+         echo "heavy: --now: running at once at nice 15, without waiting for room" >&2; exec nice -n 15 "$@" ;;
+  *) break ;;
+esac; done
+slots=${HEAVY_SLOTS:-3}; minidle=${HEAVY_MIN_IDLE:-30}; minfree=${HEAVY_MIN_FREE_MB:-2048}
+lockdir=${HEAVY_LOCKS:-${TMPDIR:-/tmp}/heavy-$(id -u)}; mkdir -p "$lockdir"
+
+gpu_line() {   # $1 = host ('' = this machine)
+  local q='nvidia-smi --query-gpu=name,utilization.gpu,memory.used,memory.total --format=csv,noheader,nounits'
+  local out; if [ -n "$1" ]; then out=$(ssh -o BatchMode=yes -o ConnectTimeout=8 "$1" "$q" 2>/dev/null); else out=$($q 2>/dev/null); fi
+  [ -n "$out" ] || { echo "GPU ${1:-local}: not reachable"; return 1; }
+  echo "$out" | awk -F', *' -v h="${1:-local}" '{printf "GPU %s: %s, %s%% busy, %d/%d GB\n", h, $1, $2, $3/1024, $4/1024}'
+}
+
+remote() {   # $1 = host, rest = command
+  local host=$1; shift
+  [ -n "$host" ] || { echo "heavy: set HEAVY_REMOTE (or HEAVY_GPU) to an ssh host you own" >&2; exit 2; }
+  local dir; dir=".heavy-jobs/$(basename "$PWD")-$$"
+  ssh -o BatchMode=yes -o ConnectTimeout=8 "$host" "mkdir -p ~/$dir" || { echo "heavy: can't reach $host" >&2; exit 75; }
+  rsync -a --delete --exclude node_modules --exclude .git --exclude '.env*' ./ "$host:$dir/" || exit 75
+  local cmd; cmd=$(printf '%q ' "$@")
+  ssh -o BatchMode=yes "$host" "cd ~/$dir && nice -n 15 $cmd"; local rc=$?
+  rsync -a --exclude node_modules --exclude .git "$host:$dir/" ./
+  ssh -o BatchMode=yes "$host" "rm -rf ~/$dir" >/dev/null 2>&1
+  exit $rc
+}
+
+busy() {   # one line saying why a heavy job must wait now; nothing when there is room (or the figures can't be read)
+  if [ -r /proc/stat ]; then
+    local a b; a=$(head -1 /proc/stat); sleep 1; b=$(head -1 /proc/stat)
+    printf '%s\n%s\n' "$a" "$b" | awk -v m="$minidle" '{t=0; for(i=2;i<=NF;i++) t+=$i; T[NR]=t; I[NR]=$5+$6}
+      END{dt=T[2]-T[1]; idle=dt>0?int(100*(I[2]-I[1])/dt):100; if (idle<m) print "the CPU is only " idle "% idle (needs " m "%)"}'
+    awk -v m="$minfree" '/^MemAvailable:/{a=int($2/1024); if (a<m) print "only " a " MB of RAM is free (needs " m ")"}' /proc/meminfo
+  else   # macOS: load per core instead of idle %
+    local n l; n=$(sysctl -n hw.ncpu 2>/dev/null || echo 1); l=$(sysctl -n vm.loadavg 2>/dev/null | awk '{print $2}')
+    awk -v l="${l:-0}" -v n="$n" -v m="$minidle" 'BEGIN{if (l/n > (100-m)/100) print "load " l " on " n " cores"}'
+  fi
+}
+slot() { local s; for s in $(seq 1 "$slots"); do exec 9>"$lockdir/slot-$s.lock"; flock -n 9 && return 0; done; return 1; }
+command -v flock >/dev/null || slot() { local s; for s in $(seq 1 "$slots"); do mkdir "$lockdir/slot-$s" 2>/dev/null && { trap 'rmdir "$lockdir/slot-'"$s"'"' EXIT; return 0; }; done; return 1; }
+
+case $1 in
+  --gpu-line) gpu_line "${HEAVY_GPU:-}"; exit $? ;;
+  --remote) shift; remote "${HEAVY_REMOTE:-}" "$@" ;;
+  --gpu) shift; gpu_line "${HEAVY_GPU:-}" >&2 || exit 75; remote "${HEAVY_GPU:-}" "$@" ;;
+  --why) why=$(busy); [ -z "$why" ] && ! slot && why="all $slots heavy slots are taken"
+         [ -z "$why" ] && { echo "free: a heavy job can start now"; exit 0; }; echo "a heavy job would wait: $why"; exit 1 ;;
+esac
+start=$SECONDS; next=0
+while :; do
+  why=$(busy); [ -z "$why" ] && ! slot && why="all $slots heavy slots are taken"
+  if [ -z "$why" ]; then
+    [ "$next" -gt 0 ] && echo "heavy: room now, starting after $((SECONDS - start))s" >&2
+    if command -v flock >/dev/null; then nice -n 15 "$@"; exit $?; fi   # fd 9 holds the slot until the job ends
+    nice -n 15 "$@"; exit $?   # (mkdir slot: freed by the EXIT trap)
+  fi
+  waited=$((SECONDS - start))
+  if [ "$timeout" -gt 0 ] && [ "$waited" -ge "$timeout" ]; then
+    echo "heavy: gave up after ${waited}s waiting for room ($why). Nothing ran. Try later, or: heavy --now <command>" >&2; exit 75
+  fi
+  if [ "$waited" -ge "$next" ]; then   # say what it waits for at once, then once a minute
+    if [ "$timeout" -gt 0 ]; then lim="gives up after ${timeout}s (--timeout N)"; else lim="no time limit"; fi
+    echo "heavy: waiting ${waited}s so far: $why. $lim; --now runs it at once" >&2; next=$((waited + 60))
+  fi
+  s=5; [ "$timeout" -gt 0 ] && [ $((timeout - waited)) -lt 5 ] && s=$((timeout - waited)); [ "$s" -lt 1 ] && s=1
+  sleep "$s"
+done

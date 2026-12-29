@@ -1,4 +1,4 @@
-# Guild "Social" section: spec (#954, 12-02)
+# Guild "Social" section: spec (12-02)
 
 **Recommendation:** Build Social on top of **Post for Me** ($10 a month). It already covers Instagram and TikTok, and it has passed TikTok's audit. Our Instagram connector is already written against it, so the only missing step is creating the account and storing its key. Going direct to the networks only pays off later, and TikTok's rules block a one-person direct app anyway (see row 2).
 
@@ -7,9 +7,9 @@ Sources: every API claim links to the official page in `research-apis.md` (GPT r
 ## 1. Networks the owner uses (from the knowledge base, not guessed)
 | Network | Handle | Evidence |
 |---|---|---|
-| Instagram | @ai.dan_pierce | orders.tsv #180 (10-28); ops data export 11-05 (reports.tsv L2746) |
-| TikTok | @aidan.pierce21 | orders.tsv #180 (10-28) |
-| YouTube, Facebook Page, X, LinkedIn | none found for the owner personally | did_we/recall 12-02 found no records (researchchem-youtube.env is a client project, not his) |
+| Instagram | @your.instagram | your own records (which account, since when) |
+| TikTok | @your.tiktok | your own records |
+| YouTube, Facebook Page, X, LinkedIn | only the ones the owner actually uses | list each with where you found it; a client's account is not the owner's |
 
 ## 2. How each network connects
 | Network | Official route | What it allows | Catch | Source |

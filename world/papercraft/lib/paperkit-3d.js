@@ -1331,7 +1331,7 @@ export class PaperPost {
     renderer.setRenderTarget(this.rtScene);
     renderer.render(scene, camera);
     if (this.view === 1) { this.quad.material = this.debug; renderer.setRenderTarget(null); renderer.render(this.quad, this.quadCam); return; }
-    // LOCAL PATCH (The Agent Society, #983 UPDATE 14): o.lite skips the lens (DOF) pass; the grade reads the scene directly
+    // LOCAL PATCH (The Agent Society, UPDATE 14): o.lite skips the lens (DOF) pass; the grade reads the scene directly
     if (o.lite) this.grade.uniforms.tColor.value = this.rtScene.texture;
     else {
       this.grade.uniforms.tColor.value = this.rtDof.texture;

@@ -1,4 +1,4 @@
-# core: The Agent Society v0 (#878)
+# core: The Agent Society v0
 Runs today, read-only over the live system: nothing here writes orders.tsv or reports.tsv, and nothing replaces the current harness yet.
 
 | Piece | File | Law |

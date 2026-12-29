@@ -2,7 +2,7 @@
 """The Agent Society, basic version: one ledger, one leader, laws the command enforces.
 
   society lead [claude args]                 start the one leader session (L1)
-  society order "<ask in your own words>"    new order, prints its id (L2)
+  society order [--project NAME] "<ask>"     new order in your own words, prints its id (L2); project = this folder's name
   society plan <id> <plan.md>                record the plan; it needs an "Acceptance test" section (L3)
   society report <id> <progress|done|blocked> "<one line>" [proof ...]   done needs proof that exists (L4)
   society grade <id>                         a fresh Claude session grades the work, 8/10 passes (L5)
@@ -14,10 +14,11 @@
   society share [port] | --stop              a private link to that view (cloudflared quick tunnel, no account), one at a time
   society export <dir>                       the view as a static site (deploy it to your own Vercel)
   society theme <folder|default>             swap the view's graphics (one theme folder; undo: society theme default)
-  society repair [--dry-run] [--schedule|--unschedule]   find and fix broken or outdated parts through the gate
+  society repair [--dry-run] [--timeout S] [--schedule|--unschedule]   find and fix broken or outdated parts through the gate
   society rsi [--dry-run] [--tasks a,b]      self-improvement: Analyst -> Engineer -> Examiner on the frozen bench
   society changes                            every repair / RSI / theme change, with its undo
   society undo <change-id>                   put one change back
+Day-to-day tools (society_tools.py): say, inbox, type, decide, stuck, projects, heavy. `society help tools` lists them.
 Data lives in $SOCIETY_HOME (default ~/.agent-society)."""
 import fcntl, hashlib, html, json, os, re, shlex, shutil, subprocess, sys, tempfile, time, uuid
 from contextlib import contextmanager
@@ -70,7 +71,8 @@ def orders(L):
     o = {}
     for e in L.events():
         if e['type'] == 'order.created':
-            o[e['order']] = {'id': e['order'], 'ask': e['data']['ask'], 'cwd': e['data'].get('cwd'), 'state': 'open',
+            o[e['order']] = {'id': e['order'], 'ask': e['data']['ask'], 'cwd': e['data'].get('cwd'),
+                             'project': e['data'].get('project'), 'state': 'open',
                              'plan': None, 'last': '', 'proof': [], 'ts': e['ts'], 'grades': [], 'fails': 0, 'charges': [],
                              'graded_after_done': False}
             continue
@@ -110,7 +112,35 @@ def has_acceptance_test(text):
     return bool(m and m.group(1).strip())
 
 
+SIGNIN = 'Claude Code is not signed in: run `claude` once and log in'
+NOT_SIGNED = re.compile(r'not logged in|please run /login|not signed in|invalid api key', re.I)
+
+
+def signed_in_or_exit(cmd):
+    """Stops with one plain line when Claude Code is plainly not signed in. Checked only for the real claude command
+    (or SOCIETY_AUTH_CHECK): a stand-in grader or seat is never asked. Any doubt (old claude, odd output) lets the run go on."""
+    check = os.environ.get('SOCIETY_AUTH_CHECK')
+    if not check:
+        first = shlex.split(cmd)[:1]
+        if not first or os.path.basename(first[0]) != 'claude' or not shutil.which(first[0]):
+            return
+        check = shlex.quote(first[0]) + ' auth status'
+    try:
+        p = subprocess.run(check, shell=True, capture_output=True, text=True, timeout=30, stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        return
+    out = p.stdout + p.stderr
+    try:
+        if json.loads(p.stdout).get('loggedIn') is False:
+            sys.exit(SIGNIN)
+    except (ValueError, AttributeError):
+        pass
+    if p.returncode and NOT_SIGNED.search(out):
+        sys.exit(SIGNIN)
+
+
 def cmd_lead(args):
+    signed_in_or_exit(os.environ.get('SOCIETY_CLAUDE', 'claude'))
     os.makedirs(HOME, exist_ok=True)
     lock = os.path.join(HOME, 'leader.lock')
     fd = os.open(lock, os.O_RDWR | os.O_CREAT, 0o644)
@@ -130,10 +160,13 @@ def cmd_lead(args):
 
 
 def cmd_order(args):
-    need(len(args) == 1 and args[0].strip(), 'usage: society order "<the ask, in your own words>"')
+    project = None
+    if args[:1] == ['--project'] and len(args) > 1:
+        project, args = args[1].strip() or None, args[2:]
+    need(len(args) == 1 and args[0].strip(), 'usage: society order [--project NAME] "<the ask, in your own words>"')
     L = ledger()
     oid = str(len(orders(L)) + 1)   # ponytail: id read outside the ledger lock; two orders in the same instant could clash, move it inside append if that ever happens
-    L.append('order.created', 'intake', oid, {'ask': args[0].strip(), 'cwd': os.getcwd()})
+    L.append('order.created', 'intake', oid, {'ask': args[0].strip(), 'cwd': os.getcwd(), 'project': project or os.path.basename(os.getcwd())})
     print(f'order #{oid}')
 
 
@@ -187,6 +220,7 @@ def cmd_grade(args):
     prompt = (f"{rubric}\n\n## The order, in the owner's words\n{r['ask']}\n\n## The plan (read it; run its acceptance test)\n{r['plan']}\n\n"
               f"## The builder's report\n{r['last']}\n\n## Proof\n" + '\n'.join(r['proof']) + '\n')
     cmd = os.environ.get('SOCIETY_GRADER', 'claude -p --allowedTools Read,Glob,Grep,Bash')
+    signed_in_or_exit(cmd)
     print(f'order #{args[0]}: grading in a fresh session (takes a few minutes)...', flush=True)
     p = subprocess.run(cmd, shell=True, input=prompt, capture_output=True, text=True, cwd=r['cwd'] or None)
     out = p.stdout + (f'\n[stderr]\n{p.stderr}' if p.stderr.strip() else '')
@@ -196,6 +230,8 @@ def cmd_grade(args):
     with open(gfile, 'w') as f:
         f.write(out)
     score = score_of(p.stdout)
+    if score is None and NOT_SIGNED.search(out):
+        sys.exit(SIGNIN + f'. Nothing recorded (its output: {gfile})')
     need(score is not None, f'the grader gave no "SCORE: N/10" line; nothing recorded. Its output: {gfile}')
     ok = score >= PASS
     L.append('grade.passed' if ok else 'grade.failed', 'grader', args[0], {'score': score}, [gfile])
@@ -401,14 +437,45 @@ def installed_links(kit):
     return out
 
 
+DEADLINE = None   # time.time() by which repair stops (repair --timeout); None = no limit beyond each step's own
+GAVE_UP = []      # the steps that ran out of time
+
+
+def waiting(cmd, what, timeout, **kw):
+    """Runs one slow step, saying first what it waits for. None when it ran out of time (its own, or repair --timeout)."""
+    left = timeout if DEADLINE is None else min(timeout, DEADLINE - time.time())
+    if left <= 0:
+        print(f'  skipped: {what} (repair --timeout reached)', flush=True)
+        GAVE_UP.append(what)
+        return None
+    print(f'  waiting for: {what} (up to {int(left)}s)', flush=True)
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True, **kw)
+    try:
+        out, err = p.communicate(timeout=left)
+        return subprocess.CompletedProcess(cmd, p.returncode, out, err)
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(p.pid, 9)   # the whole group: npm's own children would keep the pipes open
+        except OSError:
+            pass
+        p.communicate()
+        print(f'  gave up on: {what} after {int(left)}s', flush=True)
+        GAVE_UP.append(what)
+        return None
+
+
 def tests_pass(kit):
-    p = subprocess.run([sys.executable, os.path.join(kit, 'tests', 'test_society.py')], capture_output=True, text=True, timeout=300)
+    p = waiting([sys.executable, os.path.join(kit, 'tests', 'test_society.py')], 'the kit tests (tests/test_society.py)', 300)
+    if p is None:
+        return False, ['timed out']
     return p.returncode == 0, (p.stdout + p.stderr).strip().splitlines()[-1:] or ['']
 
 
 def outdated_npm(project):
     """In-range (semver-compatible) updates only; a major jump is reported, never applied automatically."""
-    p = subprocess.run(['npm', 'outdated', '--json'], cwd=project, capture_output=True, text=True, timeout=300)
+    p = waiting(['npm', 'outdated', '--json'], f'npm outdated in {os.path.basename(project)}', 300, cwd=project)
+    if p is None:
+        return [], []
     try:
         d = json.loads(p.stdout or '{}')
     except ValueError:
@@ -428,7 +495,9 @@ def npm_check(project):
     pk = json.load(open(os.path.join(project, 'package.json')))
     steps = [['npm', 'ci', '--no-audit', '--no-fund']] + [['npm', 'run', s] for s in ('build', 'test') if s in pk.get('scripts', {})]
     for c in steps:
-        p = subprocess.run(c, cwd=project, capture_output=True, text=True, timeout=900)
+        p = waiting(c, f'{" ".join(c)} in {os.path.basename(project)}', 900, cwd=project)
+        if p is None:
+            return False, f'{" ".join(c)} timed out'
         if p.returncode:
             print(f'    check FAIL: {" ".join(c)}')
             return False, f'{" ".join(c)} failed: {(p.stdout + p.stderr).strip().splitlines()[-1:]}'
@@ -449,8 +518,8 @@ def repair_deps(project, dry):
     # Engineer step for deps is mechanical: update in a sandbox copy; the Examiner is the project's own install + build + test.
     sand = tempfile.mkdtemp(prefix='society-deps-')
     shutil.copytree(project, sand, dirs_exist_ok=True, ignore=shutil.ignore_patterns('node_modules', '.git', 'dist'))
-    up = subprocess.run(['npm', 'install', '--no-audit', '--no-fund'] + [f'{n}@{w}' for n, c, w in minor], cwd=sand, capture_output=True, text=True, timeout=900)
-    ok, why = (up.returncode == 0, 'npm install failed') if up.returncode else npm_check(sand)
+    up = waiting(['npm', 'install', '--no-audit', '--no-fund'] + [f'{n}@{w}' for n, c, w in minor], f'npm install in a copy of {os.path.basename(project)}', 900, cwd=sand)
+    ok, why = (False, 'npm install timed out') if up is None else (False, 'npm install failed') if up.returncode else npm_check(sand)
     files = {os.path.join(project, f): open(os.path.join(sand, f), 'rb').read() for f in ('package.json', 'package-lock.json') if os.path.exists(os.path.join(sand, f))}
     shutil.rmtree(sand, ignore_errors=True)
     if not ok:
@@ -473,11 +542,18 @@ def cmd_repair(args):
         subprocess.run(['crontab', '-'], input='\n'.join(keep) + '\n', text=True, check=True)
         print('repair scheduled every 6 h (log: ' + HOME + '/repair.log). Undo: society repair --unschedule' if '--schedule' in args else 'repair schedule removed')
         return
+    global DEADLINE
     dry = '--dry-run' in args
+    limit = os.environ.get('SOCIETY_REPAIR_TIMEOUT', '1800')
+    if '--timeout' in args:
+        need(args.index('--timeout') + 1 < len(args), 'usage: society repair [--dry-run] [--timeout SECONDS]')
+        limit = args[args.index('--timeout') + 1]
+    need(limit.isdigit() and int(limit) > 0, f'--timeout wants a number of seconds, not {limit!r}')
+    DEADLINE = time.time() + int(limit)
     need(os.path.exists(os.path.join(HOME, 'install.json')), 'not installed yet: run bash install.sh first')
     inst = json.load(open(os.path.join(HOME, 'install.json')))
     kit, found = inst['kit'], 0
-    print(f'society repair{" (dry run)" if dry else ""}: kit {kit}')
+    print(f'society repair{" (dry run)" if dry else ""}: kit {kit}. Stops after {limit}s (--timeout SECONDS to change); npm steps can take minutes.', flush=True)
     # 1. kit files: protected ones changed or anything missing -> restore from the release; his edits to other files are kept.
     fix = {}
     for rel, h in inst['files'].items():
@@ -521,6 +597,8 @@ def cmd_repair(args):
     print(f'  kit tests: {"pass" if ok else "FAIL " + last[0]}')
     ledger().append('repair.run', 'repair', data={'found': found, 'dry': dry, 'tests': ok})
     print(f'repair done: {found} problem(s) found' + ('' if dry else ', see: society changes'))
+    need(not GAVE_UP, f'repair ran out of time ({limit}s limit, or a step\'s own): {"; ".join(GAVE_UP)} did not finish, '
+         'and nothing half-done was shipped. Run it again when the machine is quieter, or with a longer --timeout.')
 
 
 # ---------- RSI: Analyst -> Engineer -> Examiner (frozen bench) -> ship only if better -> auto-rollback ----------
@@ -531,6 +609,8 @@ RSI_MARGIN = 0.05   # a candidate must beat the old score by this much: smaller 
 def claude_p(prompt, cwd=None, tools='Read,Glob,Grep'):
     cmd = shlex.split(os.environ.get('SOCIETY_RSI_CLAUDE', 'claude -p')) + ['--allowedTools', tools, '--permission-mode', 'acceptEdits']
     p = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=cwd, timeout=1800)
+    if p.returncode and NOT_SIGNED.search(p.stdout + p.stderr):
+        sys.exit(SIGNIN + '. Nothing changed.')
     return p.stdout
 
 
@@ -547,6 +627,7 @@ def bench_mean(kit, brief, tasks):
 
 def cmd_rsi(args):
     dry = '--dry-run' in args
+    signed_in_or_exit(os.environ.get('SOCIETY_RSI_CLAUDE', 'claude -p'))   # before the baseline bench, which takes minutes
     kit = live_kit()
     tasks = (args[args.index('--tasks') + 1] if '--tasks' in args else 'society-tally,society-shop,society-report').split(',')   # the society tasks: the older ones score 1.0 on current models
     target = os.path.join(kit, RSI_TARGETS[0])
@@ -722,6 +803,18 @@ def cmd_export(args):
     print(f'static view written to {out} ({len(events)} events). Make a link on your own Vercel: npx vercel deploy {args[0]}')
 
 
+def theme_dir(arg):
+    """A theme folder from here, else from the installed kit: 'world/themes/night' and plain 'night' work from any folder."""
+    here = os.path.abspath(os.path.expanduser(arg))
+    if os.path.isfile(os.path.join(here, 'theme.json')) or os.path.isabs(os.path.expanduser(arg)):
+        return here
+    for kit in dict.fromkeys((live_kit(), KIT)):
+        for c in (os.path.join(kit, arg), os.path.join(kit, 'world', 'themes', arg)):
+            if os.path.isfile(os.path.join(c, 'theme.json')):
+                return os.path.abspath(c)
+    return here
+
+
 def cmd_theme(args):
     need(len(args) == 1, 'usage: society theme <theme folder | default>')
     dst = os.path.join(HOME, 'theme')
@@ -733,8 +826,9 @@ def cmd_theme(args):
         ledger().append('change.shipped', 'leader', data={'id': os.path.basename(bak), 'kind': 'theme', 'what': 'theme -> default', 'undo': f'society theme {bak}'})
         print(f'theme reset to default. Undo: society theme {bak}  (restart society view)')
         return
-    src = os.path.abspath(args[0])
-    need(os.path.isfile(os.path.join(src, 'theme.json')), f'{src} has no theme.json')
+    src = theme_dir(args[0])
+    need(os.path.isfile(os.path.join(src, 'theme.json')), f'{src} has no theme.json (themes that ship with the kit: '
+         + ', '.join(sorted(os.listdir(os.path.join(KIT, 'world', 'themes'))) if os.path.isdir(os.path.join(KIT, 'world', 'themes')) else 'none') + ')')
     try:
         json.load(open(os.path.join(src, 'theme.json')))
     except ValueError as e:
@@ -754,7 +848,16 @@ CMDS = {'lead': cmd_lead, 'order': cmd_order, 'plan': cmd_plan, 'report': cmd_re
         'export': cmd_export, 'theme': cmd_theme, 'repair': cmd_repair, 'rsi': cmd_rsi, 'changes': cmd_changes, 'undo': cmd_undo,
         'snapshot': cmd_snapshot}
 
+TOOLS = ('say', 'inbox', 'type', 'decide', 'stuck', 'projects', 'heavy')
+
 if __name__ == '__main__':
+    if sys.argv[1:2] and sys.argv[1] in TOOLS or sys.argv[1:3] == ['help', 'tools']:
+        sys.modules.setdefault('society', sys.modules['__main__'])   # society_tools reuses this module, not a second copy
+        sys.path.insert(0, KIT)
+        import society_tools
+        if sys.argv[1] == 'help':
+            print(society_tools.__doc__.strip()); sys.exit(0)
+        society_tools.CMDS[sys.argv[1]](sys.argv[2:]); sys.exit(0)
     if len(sys.argv) < 2 or sys.argv[1] not in CMDS:
         print(__doc__.strip())
         sys.exit(0 if sys.argv[1:2] in ([], ['-h'], ['--help'], ['help']) else 2)

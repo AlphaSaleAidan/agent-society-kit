@@ -6,7 +6,7 @@ Delivers drafted posts, campaigns and what-worked reports for the owner's connec
 # Plan: <campaign or post batch>
 the owner's ask (verbatim): "<paste his words>"
 Goal: <one sentence: network, audience, the one action viewers take>
-Networks: <Instagram @ai.dan_pierce | TikTok @aidan.pierce21 | others only if connected>
+Networks: <Instagram @your.instagram | TikTok @your.tiktok | others only if connected>
 Route: Post for Me (draft in Posts queue). Paid only: Higgsfield meta_ads.
 Reference to beat: <3 real top posts in the same niche and network, links>
 Rollback: unpublish via Post for Me; drafts are deleted, not edited in place

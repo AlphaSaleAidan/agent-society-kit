@@ -1,4 +1,4 @@
-// Baked paper prints (#983 UPDATE 12, lead OK 12-02): the world prints hundreds of paper cards and the ground on the CPU
+// Baked paper prints (UPDATE 12, lead OK 12-02): the world prints hundreds of paper cards and the ground on the CPU
 // at load. A bake run records every print in build order and packs them into WebP atlas pages (bake/); a normal load
 // replays them from the atlas (drawImage of a region) instead of printing. Same pixels, a fraction of the time.
 // The server only serves a manifest whose input hash matches the current files, so a stale bake is never used.

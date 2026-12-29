@@ -1,4 +1,4 @@
-"""Skill stewardship, held by the Specialist seat (#987). Weekly report, dry-run first; it never deletes anything.
+"""Skill stewardship, held by the Specialist seat. Weekly report, dry-run first; it never deletes anything.
   - check_used: on done, the skills a task's guild playbook names vs the task's skills-used.txt (missing -> Sheriff flag)
   - report: skills used in the last 30 days (Skill calls in session transcripts), playbook coverage, adopt and retire candidates
 Retire = archive-first: `mv <skills>/<name> <skills-archive>/<name>`, undo = the reverse mv, run only on the Specialist's live pass."""

@@ -1,7 +1,7 @@
 """Renders the job board as one static HTML page (refreshes itself every 60 s)."""
 import html, time
 
-STATES = [('building', 'Building', '#2f5bd3'), ('ready-for-check', 'Ready for check', '#7a4bc2'), ('waiting-aidan', 'Waiting on the owner', '#b7791f'),
+STATES = [('building', 'Building', '#2f5bd3'), ('ready-for-check', 'Ready for check', '#7a4bc2'), ('waiting-owner', 'Waiting on the owner', '#b7791f'),
           ('new', 'New', '#4a5568'), ('planned', 'Planned', '#4a5568'), ('waiting-3p', 'Waiting on a third party', '#8a6d3b'),
           ('waiting', 'Waiting', '#8a6d3b'), ('parked', 'Parked', '#718096'), ('verified', 'Verified (last 3 days)', '#2e7d4f'), ('done', 'Done (last 3 days)', '#2e7d4f')]
 e = html.escape

@@ -663,7 +663,7 @@ H.setCameraController((time, dt, ctx) => {
     if (!cam.hitoGrade) { cam.hitoGrade = true; const o = ctx.post.o; Object.assign(o, { tint: [0.97, 0.99, 1.03], saturation: 0.8, exposure: 0.88, maxBlur: 5 }); ctx.post.apply?.(); document.getElementById('labels').style.display = 'none'; }
     return;
   }
-  // the climb runs on wall-clock time too: a slow GPU (the iMac read 2-4 fps) must not turn a 1.8 s ascent into 20 s
+  // the climb runs on wall-clock time too: a slow GPU (one desktop read 2-4 fps) must not turn a 1.8 s ascent into 20 s
   const now = performance.now(), rdt = cam.last ? Math.min(0.25, (now - cam.last) / 1000) : 0; cam.last = now; const tdt = Q.has('rec') ? dt : Math.max(dt, rdt);   // ?rec: recordings step the fixed clock only
   if (cam.mode !== 'world' && cam.u >= 1) stepWalk(tdt);
   stepTC(tdt);
@@ -1923,7 +1923,7 @@ setInterval(() => { if (!replay.length) return; const e = replay[ri++ % replay.l
 H.cue(0.2, () => H.setOpen(true));
 H.start();
 H.renderer.shadowMap.autoUpdate = false; H.renderer.shadowMap.needsUpdate = true;
-// low-power tier (#983 UPDATE 14: the iMac ran 1-2 fps): decided in the first ~2 s, not after 90 frames. It turns off
+// low-power tier (UPDATE 14: a slow desktop ran 1-2 fps): decided in the first ~2 s, not after 90 frames. It turns off
 // the lens pass and the soft shadows (their shader is the heaviest part), hides the far tree ring, and caps the drawn
 // pixels (~1.2 Mpx, about a 1440x830 frame at DPR 1, whatever the screen). ?low forces it, ?high keeps full quality.
 function lowTier(why) {
