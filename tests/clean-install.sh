@@ -5,7 +5,7 @@
 set -eu
 fail() { echo "FAIL: $*"; exit 1; }
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq >/dev/null && apt-get install -y -qq python3 git tmux jq curl ca-certificates procps >/dev/null
+apt-get update -qq >/dev/null && apt-get install -y -qq python3 git tmux jq curl ca-certificates procps rsync >/dev/null
 useradd -m tester 2>/dev/null || true
 rm -rf /tmp/kit && cp -r /kit /tmp/kit && rm -rf /tmp/kit/.git && chown -R tester /tmp/kit
 su tester -s /bin/sh -c '

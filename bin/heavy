@@ -4,7 +4,8 @@
 # HEAVY_MIN_IDLE % idle (30) or under HEAVY_MIN_FREE_MB of RAM is available (2048).
 #   heavy --why               why a job would wait right now (exit 1), or "free" (exit 0); runs nothing
 #   heavy --remote <cmd ...>  run it on HEAVY_REMOTE (an ssh host you own): this folder is copied there, the command runs,
-#                             the folder is copied back (needs rsync + ssh keys). Keep secrets and localhost-only jobs local.
+#                             the results are copied back (needs rsync + ssh keys). .env files and .secrets never leave this
+#                             machine; a file you edit here while the job runs is kept (the newer copy wins).
 #   heavy --gpu <cmd ...>     same, on HEAVY_GPU (a machine with an NVIDIA card), after printing its GPU line
 #   heavy --gpu-line          one line: the GPU host's card, load and memory (for a board or a status bar)
 #   heavy --timeout N <cmd>   give up (exit 75) after waiting N seconds for room (default HEAVY_TIMEOUT, 1800); 0 = wait forever
@@ -33,11 +34,12 @@ remote() {   # $1 = host, rest = command
   [ -n "$host" ] || { echo "heavy: set HEAVY_REMOTE (or HEAVY_GPU) to an ssh host you own" >&2; exit 2; }
   local dir; dir=".heavy-jobs/$(basename "$PWD")-$$"
   ssh -o BatchMode=yes -o ConnectTimeout=8 "$host" "mkdir -p ~/$dir" || { echo "heavy: can't reach $host" >&2; exit 75; }
-  rsync -a --delete --exclude node_modules --exclude .git --exclude '.env*' ./ "$host:$dir/" || exit 75
+  local keep=(--exclude node_modules --exclude .git --include .env.example --exclude .env --exclude '.env.*' --exclude '*.env' --exclude .secrets)
+  rsync -a --delete "${keep[@]}" ./ "$host:$dir/" || exit 75
   local cmd; cmd=$(printf '%q ' "$@")
   ssh -o BatchMode=yes "$host" "cd ~/$dir && nice -n 15 $cmd"; local rc=$?
-  rsync -a --exclude node_modules --exclude .git "$host:$dir/" ./
-  ssh -o BatchMode=yes "$host" "rm -rf ~/$dir" >/dev/null 2>&1
+  if rsync -a -u "${keep[@]}" "$host:$dir/" ./; then ssh -o BatchMode=yes "$host" "rm -rf ~/$dir" >/dev/null 2>&1
+  else echo "heavy: copying results back failed; they are on $host in ~/$dir" >&2; fi
   exit $rc
 }
 

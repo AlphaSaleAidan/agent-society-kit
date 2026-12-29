@@ -88,6 +88,39 @@ p = subprocess.run([sys.executable, os.path.join(KIT, 'society.py'), 'heavy', 's
 assert p.returncode == 7 and 'ran' in p.stdout, (p.returncode, p.stdout, p.stderr)
 assert 'slots are taken' in run('heavy', '--why', ok=False, HEAVY_SLOTS='0', **{k: v for k, v in hv.items()})
 assert 'HEAVY_REMOTE' in run('heavy', '--remote', 'true', ok=False, HEAVY_REMOTE='')
+# --remote against a fake ssh host (a folder on this machine): .env and .secrets never go over, the job's results come back,
+# and a local file edited while the job runs is not overwritten by the older remote copy
+if shutil.which('rsync'):
+    fake, rhome, proj = tempfile.mkdtemp(), tempfile.mkdtemp(), tempfile.mkdtemp()
+    with open(os.path.join(fake, 'ssh'), 'w') as f:   # drop ssh options and the host, run the rest in the fake remote HOME
+        f.write('#!/bin/sh\nwhile [ "${1#-}" != "$1" ]; do case $1 in -o|-l|-p) shift;; esac; shift; done\nshift\n'
+                'cd "$FAKE_HOME" && HOME="$FAKE_HOME" exec sh -c "$*"\n')
+    os.chmod(os.path.join(fake, 'ssh'), 0o755)
+    for name, text in [('notes.txt', 'v1'), ('build.txt', 'old'), ('.env', 'KEY=x'), ('.env.example', 'KEY='), ('app.env', 'KEY=x')]:
+        with open(os.path.join(proj, name), 'w') as f: f.write(text)
+    os.makedirs(os.path.join(proj, '.secrets')); open(os.path.join(proj, '.secrets', 'k'), 'w').close()
+    started, go = os.path.join(rhome, 'started'), os.path.join(rhome, 'go')
+    job = (f'test ! -e .env && test ! -e app.env && test ! -e .secrets && test -e .env.example || exit 9; touch {started}; '
+           f'while [ ! -e {go} ]; do sleep 0.1; done; echo built > build.txt; echo new > result.txt')
+    renv = dict(env, **hv, HEAVY_REMOTE='box', FAKE_HOME=rhome, PATH=fake + os.pathsep + os.environ['PATH'])
+    p = subprocess.Popen([sys.executable, os.path.join(KIT, 'society.py'), 'heavy', '--remote', 'sh', '-c', job], cwd=proj, env=renv,
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    for _ in range(300):
+        if os.path.exists(started) or p.poll() is not None: break
+        time.sleep(0.1)
+    assert os.path.exists(started), ('remote job never started', p.poll(), p.communicate())
+    time.sleep(1.1)   # a later mtime than the copy that went over
+    with open(os.path.join(proj, 'notes.txt'), 'w') as f: f.write('edited here mid-run')
+    open(go, 'w').close()
+    out, err = p.communicate(timeout=60)
+    assert p.returncode == 0, (p.returncode, out, err)
+    rd = lambda n: open(os.path.join(proj, n)).read().strip()
+    assert rd('notes.txt') == 'edited here mid-run', rd('notes.txt')     # the local edit survives
+    assert rd('build.txt') == 'built' and rd('result.txt') == 'new'     # the job's own results come back
+    assert rd('.env') == 'KEY=x' and os.path.exists(os.path.join(proj, '.secrets', 'k'))
+    assert not os.listdir(os.path.join(rhome, '.heavy-jobs')), 'remote job folder left behind'
+else:
+    print('test_tools: rsync not installed, skipped the heavy --remote copy test')
 # a busy host: heavy says what it waits for, gives up at --timeout (exit 75, nothing ran); --now skips the wait
 busy = dict(hv, HEAVY_MIN_IDLE='101')
 p = subprocess.run([sys.executable, os.path.join(KIT, 'society.py'), 'heavy', '--timeout', '2', 'touch', os.path.join(work, 'ran')],
