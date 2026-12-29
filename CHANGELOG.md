@@ -24,7 +24,7 @@ Day-to-day tools that the society uses in practice, in a new `society_tools.py` 
 - `guilds/photo-clip-tour/`: a playbook for property pages that look like a real photo but stay clickable.
 - `tests/test_tools.py` covers all of the above.
 
-From the archived Pierce Skill Kit, as generic pieces (map and reasons: `docs/MIGRATING-FROM-PIERCE-KIT.md`):
+From the archived Pierce Skill Kit, as generic pieces (map and reasons: `docs/MIGRATING-FROM-OLD-KIT.md`):
 - `bin/link-check` (a link answers before it goes in a message), `bin/secret-in` (put a key into a file without it showing
   in a transcript), `bin/post-once` (the same message is never sent twice). State in `$SOCIETY_HOME`.
 - Optional hooks: `hooks/send-guard.sh`, `hooks/mail-no-links.sh`, `hooks/review-gate.sh` (setup in `docs/SAFETY.md`).
