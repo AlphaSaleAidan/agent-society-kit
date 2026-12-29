@@ -62,10 +62,12 @@ try:
             time.sleep(0.1)
     assert 'Put the site live?' in page and 'class="exp" data-a="Yes, today"' in page and 'Note only' in page, page
 
-    def post(body, origin=None):
+    def post(body, origin=None, host=None):
         rq = urllib.request.Request(f'http://127.0.0.1:{port}/answer', json.dumps(body).encode(), {'Content-Type': 'application/json'})
         if origin:
             rq.add_header('Origin', origin)
+        if host:
+            rq.add_header('Host', host)
         try:
             return urlopen(rq, timeout=5).status, None
         except urllib.error.HTTPError as e:
@@ -74,11 +76,34 @@ try:
     assert post({'id': did, 'a': 'Delete everything'})[0] == 400          # not one of the buttons
     assert post({'id': did, 'a': 'Wait'}, origin='http://evil.example')[0] == 403
     assert post({'id': did, 'a': 'Wait', 'note': 'after lunch'}, origin=f'http://127.0.0.1:{port}')[0] == 200
+    # DNS rebinding: evil.example pointed at 127.0.0.1 sends a matching Origin and Host; both reading and answering are refused
+    assert post({'id': did, 'a': 'Wait'}, origin=f'http://evil.example:{port}', host=f'evil.example:{port}')[0] == 403
+    rq = urllib.request.Request(f'http://127.0.0.1:{port}/decisions.json', headers={'Host': f'evil.example:{port}'})
+    try:
+        code = urlopen(rq, timeout=5).status
+    except urllib.error.HTTPError as e:
+        code = e.code
+    assert code == 403, code
 finally:
     srv.terminate()
 out = run('inbox')
 assert 'Put the site live? -> Yes, today | the expected answer' in out and '-> Wait | note: after lunch | NOT the expected answer' in out, out
 assert 'answered: Wait' in run('decide', 'list')
+# eight agents add a question at the same moment: none is lost
+n0 = len(json.load(open(os.path.join(home, 'decisions', 'decisions.json'))))
+ps = [subprocess.Popen([sys.executable, os.path.join(KIT, 'society.py'), 'decide', 'add', f'q{i}', '--expect', 'y'], env=env,
+                       stdout=subprocess.DEVNULL) for i in range(8)]
+assert all(p.wait(timeout=60) == 0 for p in ps)
+assert len(json.load(open(os.path.join(home, 'decisions', 'decisions.json')))) == n0 + 8
+
+# stuck: a plain run (no --tmux) leaves the prompt timers alone, so a pane waiting since t0 is still reported at t0+12 min
+os.environ['SOCIETY_HOME'] = home   # before the import: society reads it once
+sys.path.insert(0, KIT)
+import society_tools
+pr, t0 = [('p:0.0', 'tab', 'Do you want to proceed?')], time.time()
+society_tools.stuck({}, now=t0, prompts=pr)
+society_tools.stuck({}, now=t0 + 300)
+assert any('waited on a yes/no prompt for 12 min' in ln for ln in society_tools.stuck({}, now=t0 + 720, prompts=pr))
 
 # heavy: --why answers; a job runs and its exit code comes back; slots hold
 hv = dict(HEAVY_MIN_IDLE='0', HEAVY_MIN_FREE_MB='0', HEAVY_LOCKS=tempfile.mkdtemp())
@@ -130,6 +155,20 @@ assert not os.path.exists(os.path.join(work, 'ran'))
 p = subprocess.run([sys.executable, os.path.join(KIT, 'society.py'), 'heavy', '--now', 'sh', '-c', 'exit 3'], env=dict(env, **busy),
                    capture_output=True, text=True, timeout=60)
 assert p.returncode == 3, (p.returncode, p.stderr)
+# no flock (macOS): a slot left by a killed job (its pid is gone) is taken back instead of blocking the queue for good
+noflock = tempfile.mkdtemp()
+for d in os.environ['PATH'].split(os.pathsep):
+    for n in (os.listdir(d) if os.path.isdir(d) else ()):
+        if n != 'flock' and not os.path.exists(os.path.join(noflock, n)):
+            os.symlink(os.path.join(d, n), os.path.join(noflock, n))
+locks = tempfile.mkdtemp()
+dead = subprocess.Popen(['true']); dead.wait()
+os.makedirs(os.path.join(locks, 'slot-1'))
+with open(os.path.join(locks, 'slot-1', 'pid'), 'w') as f: f.write(str(dead.pid))
+p = subprocess.run([sys.executable, os.path.join(KIT, 'society.py'), 'heavy', '--timeout', '3', 'echo', 'ran'], capture_output=True, text=True,
+                   env=dict(env, **dict(hv, HEAVY_LOCKS=locks, HEAVY_SLOTS="1", PATH=noflock)), timeout=60)
+assert p.returncode == 0 and 'ran' in p.stdout, (p.returncode, p.stdout, p.stderr)
+assert not os.path.exists(os.path.join(locks, 'slot-1')), 'slot not freed after the job'
 
 # safe-type: a prompt on screen = nothing typed; text in the box = saved to the drafts log first (needs tmux)
 if shutil.which('tmux'):
@@ -153,8 +192,6 @@ if shutil.which('tmux'):
     tx('kill-server')
 # stuck --tmux: a pane on a yes/no prompt is found by its target (tmux 3.4+ turns a tab in -F output into '_', so no tabs there)
 if shutil.which('tmux'):
-    sys.path.insert(0, KIT)
-    import society_tools
     os.environ['TMUX_TMPDIR'] = tempfile.mkdtemp(); os.environ.pop('TMUX', None)
     subprocess.run(['tmux', '-f', '/dev/null', 'new-session', '-d', '-s', 'p', '-n', 'my tab', '-x', '120', '-y', '30',
                     'sh -c "printf \'Bash command\\n Do you want to proceed?\\n 1. Yes\\n 2. No\\n\'; sleep 60"'])

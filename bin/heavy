@@ -55,7 +55,10 @@ busy() {   # one line saying why a heavy job must wait now; nothing when there i
   fi
 }
 slot() { local s; for s in $(seq 1 "$slots"); do exec 9>"$lockdir/slot-$s.lock"; flock -n 9 && return 0; done; return 1; }
-command -v flock >/dev/null || slot() { local s; for s in $(seq 1 "$slots"); do mkdir "$lockdir/slot-$s" 2>/dev/null && { trap 'rmdir "$lockdir/slot-'"$s"'"' EXIT; return 0; }; done; return 1; }
+command -v flock >/dev/null || slot() {   # no flock (macOS): a slot is a folder holding its owner's pid; a dead owner's slot is reclaimed
+  local s d p; for s in $(seq 1 "$slots"); do d=$lockdir/slot-$s
+    p=$(cat "$d/pid" 2>/dev/null) && [ -n "$p" ] && ! kill -0 "$p" 2>/dev/null && rm -rf "$d"
+    mkdir "$d" 2>/dev/null && { echo $$ > "$d/pid"; trap 'rm -rf "'"$d"'"' EXIT; return 0; }; done; return 1; }
 
 case $1 in
   --gpu-line) gpu_line "${HEAVY_GPU:-}"; exit $? ;;
@@ -69,7 +72,7 @@ while :; do
   why=$(busy); [ -z "$why" ] && ! slot && why="all $slots heavy slots are taken"
   if [ -z "$why" ]; then
     [ "$next" -gt 0 ] && echo "heavy: room now, starting after $((SECONDS - start))s" >&2
-    if command -v flock >/dev/null; then nice -n 15 "$@"; exit $?; fi   # fd 9 holds the slot until the job ends
+    if command -v flock >/dev/null; then nice -n 15 "$@" 9>&-; exit $?; fi   # fd 9 holds the slot until the job ends; the job (and anything it leaves running) doesn't get it
     nice -n 15 "$@"; exit $?   # (mkdir slot: freed by the EXIT trap)
   fi
   waited=$((SECONDS - start))

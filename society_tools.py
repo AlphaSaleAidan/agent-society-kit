@@ -4,16 +4,20 @@
   society inbox [--follow] [--all]           read new inbox lines (a cursor remembers what you have seen)
   society type <tmux-target> "<text>"        type into ANOTHER agent's tmux pane safely (draft saved, waits for a person)
   society decide add "<question>" --expect "<answer>" [--opt "<other>"]... [--why "<context>"]
-  society decide list | serve [port] | --stop    a decision page: one click per question, the expected answer first
+  society decide list | serve [port]         a decision page: one click per question, the expected answer first
   society stuck [--tmux]                     stuck audit: blocked, silent or waiting work, and (with --tmux) panes on a yes/no prompt
   society projects [--html FILE]             project board: one card per project in five columns
   society heavy [--why | --now | --timeout N | --remote | --gpu | --gpu-line] <cmd ...>   run a heavy job in a queue (bin/heavy)
 """
-import html, json, os, re, shlex, subprocess, sys, time, uuid
+import contextlib, fcntl, html, importlib.util, json, os, re, shlex, subprocess, sys, time, uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
-import society as S
+S = sys.modules.get('society')
+if not hasattr(S, 'KIT'):   # 'society' can resolve to the core/society/ package (pytest, or core/ on sys.path): load society.py itself
+    _spec = importlib.util.spec_from_file_location('society', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'society.py'))
+    S = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(S)
 
 BIN = os.path.join(S.KIT, 'bin')
 
@@ -152,6 +156,14 @@ def page():
 
 
 class DecisionHandler(BaseHTTPRequestHandler):
+    def _ours(self):   # DNS rebinding: a page on another site that points its name at 127.0.0.1 still sends its own Host
+        port = self.server.server_address[1]
+        hosts = {f'localhost:{port}', f'127.0.0.1:{port}', f"{os.environ.get('SOCIETY_BIND', '127.0.0.1')}:{port}"}
+        if self.headers.get('Host') in hosts:
+            return True
+        self._out(403, '{"error":"other site"}')
+        return False
+
     def _out(self, code, body, ctype='application/json'):
         b = body.encode()
         self.send_response(code)
@@ -162,6 +174,8 @@ class DecisionHandler(BaseHTTPRequestHandler):
         self.wfile.write(b)
 
     def do_GET(self):
+        if not self._ours():
+            return
         if urlsplit(self.path).path in ('/', '/index.html'):
             return self._out(200, page(), 'text/html')
         if self.path == '/decisions.json':
@@ -169,6 +183,8 @@ class DecisionHandler(BaseHTTPRequestHandler):
         self._out(404, '{"error":"not found"}')
 
     def do_POST(self):
+        if not self._ours():
+            return
         origin = self.headers.get('Origin')
         if origin and urlsplit(origin).netloc != self.headers.get('Host'):
             return self._out(403, '{"error":"other site"}')   # another page in the browser can't answer for you
@@ -185,9 +201,24 @@ class DecisionHandler(BaseHTTPRequestHandler):
         pass
 
 
+@contextlib.contextmanager
+def decisions_locked():   # two agents adding at once must not lose a question
+    with open(os.path.join(ddir(), 'decisions.lock'), 'a') as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        yield
+
+
+def save_decisions(edit):
+    f = os.path.join(ddir(), 'decisions.json')
+    with decisions_locked():
+        tmp = f'{f}.{os.getpid()}.tmp'
+        with open(tmp, 'w') as out:
+            json.dump(edit(decisions()), out, indent=1)
+        os.replace(tmp, f)
+
+
 def cmd_decide(args):
     sub = args[0] if args else 'list'
-    f = os.path.join(ddir(), 'decisions.json')
     if sub == 'add':
         q, exp, opts, why, rest = None, None, [], '', args[1:]
         while rest:
@@ -204,15 +235,11 @@ def cmd_decide(args):
                 S.need(False, f'unknown argument: {a}')
         S.need(q and exp, 'usage: society decide add "<question>" --expect "<the answer you expect>" [--opt "<other>"]... [--why "<context>"]')
         did = 'd-' + uuid.uuid4().hex[:8]
-        ds = decisions() + [{'id': did, 'q': q, 'exp': exp, 'opts': [o for o in opts if o != exp], 'why': why}]
-        json.dump(ds, open(f + '.tmp', 'w'), indent=1)
-        os.replace(f + '.tmp', f)
+        save_decisions(lambda ds: ds + [{'id': did, 'q': q, 'exp': exp, 'opts': [o for o in opts if o != exp], 'why': why}])
         print(f'decision {did} added. Show the page: society decide serve')
     elif sub == 'remove':
         S.need(len(args) == 2, 'usage: society decide remove <id>')
-        ds = [d for d in decisions() if d['id'] != args[1]]
-        json.dump(ds, open(f + '.tmp', 'w'), indent=1)
-        os.replace(f + '.tmp', f)
+        save_decisions(lambda ds: [d for d in ds if d['id'] != args[1]])
         print(f'decision {args[1]} removed (its answers stay in answers.jsonl)')
     elif sub == 'list':
         ans = answers()
@@ -256,14 +283,17 @@ def tmux_prompts():
     return out
 
 
-def stuck(o, now=None, prompts=()):
-    """Plain lines for everything waiting: blocked 20 min+, silent 3 h+, done but ungraded, and panes on a prompt 10 min+."""
+def stuck(o, now=None, prompts=None):
+    """Plain lines for everything waiting: blocked 20 min+, silent 3 h+, done but ungraded, and panes on a prompt 10 min+.
+    prompts=None (no --tmux): the prompt timers are left alone, so a plain run never restarts them."""
     now = now or time.time()
     out = []
     for r in o.values():
         if r['state'] == 'blocked' and now - r['ts'] > BLOCKED_MIN * 60:
             out.append(f"#{r['id']} blocked {S.age(r['ts'])}: {r['last'][:100]}. Answer it, then: society report {r['id']} progress \"<what changed>\"")
     out += [f'{oid} {why}' for kind, oid, why in S.flags(o, now) if 'no news' in why or 'never graded' in why]
+    if prompts is None:
+        return out
     seen_f = os.path.join(S.HOME, 'stuck-seen.json')
     try:
         seen = json.load(open(seen_f))
@@ -282,7 +312,7 @@ def stuck(o, now=None, prompts=()):
 
 
 def cmd_stuck(args):
-    lines = stuck(S.orders(S.ledger()), prompts=tmux_prompts() if '--tmux' in args else ())
+    lines = stuck(S.orders(S.ledger()), prompts=tmux_prompts() if '--tmux' in args else None)
     for ln in lines:
         print(ln)
         if '--say' in args:
