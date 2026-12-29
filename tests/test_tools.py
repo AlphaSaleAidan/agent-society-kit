@@ -21,6 +21,15 @@ out = run('inbox')
 assert 'order 3 is blocked on the logo' in out and '[agent]' in out
 assert run('inbox').strip() == ''
 assert 'order 3' in run('inbox', '--all')
+# a reader on --follow never moves the shared cursor: the leader's plain `society inbox` still gets the line
+fol = subprocess.Popen([sys.executable, os.path.join(KIT, 'society.py'), 'inbox', '--follow'], cwd=work, env=dict(env, SOCIETY_INBOX_EVERY='0.2'),
+                       stdout=subprocess.PIPE, text=True)
+time.sleep(1)
+run('say', 'DECISION: ship it')
+time.sleep(1)
+fol.terminate()
+assert 'DECISION: ship it' in fol.communicate()[0]
+assert 'DECISION: ship it' in run('inbox')
 
 # project board: orders grouped by --project or by folder name, in columns
 a, b = os.path.join(work, 'bakery'), os.path.join(work, 'shop')
@@ -116,7 +125,9 @@ assert 'HEAVY_REMOTE' in run('heavy', '--remote', 'true', ok=False, HEAVY_REMOTE
 # --remote against a fake ssh host (a folder on this machine): .env and .secrets never go over, the job's results come back,
 # and a local file edited while the job runs is not overwritten by the older remote copy
 if shutil.which('rsync'):
-    fake, rhome, proj = tempfile.mkdtemp(), tempfile.mkdtemp(), tempfile.mkdtemp()
+    fake, rhome = tempfile.mkdtemp(), tempfile.mkdtemp()
+    proj = os.path.join(tempfile.mkdtemp(), 'my site; x*')   # spaces and shell characters in the folder name
+    os.makedirs(proj)
     with open(os.path.join(fake, 'ssh'), 'w') as f:   # drop ssh options and the host, run the rest in the fake remote HOME
         f.write('#!/bin/sh\nwhile [ "${1#-}" != "$1" ]; do case $1 in -o|-l|-p) shift;; esac; shift; done\nshift\n'
                 'cd "$FAKE_HOME" && HOME="$FAKE_HOME" exec sh -c "$*"\n')
@@ -143,7 +154,7 @@ if shutil.which('rsync'):
     assert rd('notes.txt') == 'edited here mid-run', rd('notes.txt')     # the local edit survives
     assert rd('build.txt') == 'built' and rd('result.txt') == 'new'     # the job's own results come back
     assert rd('.env') == 'KEY=x' and os.path.exists(os.path.join(proj, '.secrets', 'k'))
-    assert not os.listdir(os.path.join(rhome, '.heavy-jobs')), 'remote job folder left behind'
+    assert sorted(os.listdir(rhome)) == ['.heavy-jobs', 'go', 'started'] and not os.listdir(os.path.join(rhome, '.heavy-jobs')), os.listdir(rhome)
 else:
     print('test_tools: rsync not installed, skipped the heavy --remote copy test')
 # a busy host: heavy says what it waits for, gives up at --timeout (exit 75, nothing ran); --now skips the wait

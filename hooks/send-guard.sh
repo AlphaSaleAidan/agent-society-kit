@@ -5,6 +5,7 @@
 #  - the identical send (same tool, same input) already made in the last SEND_DUP_MIN minutes (default 1440).
 # After a send it records it, so a retry or a second script can't double-post. Needs jq. Set SOCIETY_BIN if
 # link-check is not next to this hook's ../bin folder.
+command -v jq >/dev/null || { printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"send-guard needs jq to check this: install jq (brew install jq / apt install jq)"}}'; exit 0; }   # fail closed
 home=${SOCIETY_HOME:-$HOME/.agent-society}; mkdir -p "$home"
 lc=${SOCIETY_BIN:-$(dirname "$0")/../bin}/link-check
 in=$(cat)

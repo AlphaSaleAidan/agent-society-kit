@@ -32,7 +32,7 @@ gpu_line() {   # $1 = host ('' = this machine)
 remote() {   # $1 = host, rest = command
   local host=$1; shift
   [ -n "$host" ] || { echo "heavy: set HEAVY_REMOTE (or HEAVY_GPU) to an ssh host you own" >&2; exit 2; }
-  local dir; dir=".heavy-jobs/$(basename "$PWD")-$$"
+  local dir; dir=".heavy-jobs/$(basename "$PWD" | tr -c 'A-Za-z0-9._\n-' _)-$$"   # safe in remote commands: no spaces or shell characters
   ssh -o BatchMode=yes -o ConnectTimeout=8 "$host" "mkdir -p ~/$dir" || { echo "heavy: can't reach $host" >&2; exit 75; }
   local keep=(--exclude node_modules --exclude .git --include .env.example --exclude .env --exclude '.env.*' --exclude '*.env' --exclude .secrets)
   rsync -a --delete "${keep[@]}" ./ "$host:$dir/" || exit 75

@@ -43,6 +43,15 @@ if shutil.which('jq'):
     assert 'deny' in sh([r], cmd, {'REVIEW_GATED': 'pay', 'REVIEW_MARKERS': mk}).stdout
     open(os.path.join(mk, 'review-ok-pay'), 'w').close()
     assert sh([r], cmd, {'REVIEW_GATED': 'pay', 'REVIEW_MARKERS': mk}).stdout.strip() == ''
+# without jq every hook refuses (fails closed) instead of letting the send through unchecked
+nojq = tempfile.mkdtemp()
+for d in os.environ['PATH'].split(os.pathsep):
+    for n in (os.listdir(d) if os.path.isdir(d) else ()):
+        if n != 'jq' and not os.path.exists(os.path.join(nojq, n)):
+            os.symlink(os.path.join(d, n), os.path.join(nojq, n))
+for hook, extra in (('send-guard.sh', {}), ('mail-no-links.sh', {}), ('review-gate.sh', {'REVIEW_GATED': 'pay'})):
+    out = sh([os.path.join(KIT, 'hooks', hook)], json.dumps({'tool_input': {'body': 'hi', 'command': 'pm2 restart pay'}}), dict(extra, PATH=nojq)).stdout
+    assert '"deny"' in out and 'needs jq' in out, (hook, out)
 
 # secret-in: key goes to a 600 file in a 700 folder; the output never shows the value
 si = os.path.join(KIT, 'bin', 'secret-in')

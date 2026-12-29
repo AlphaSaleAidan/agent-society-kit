@@ -4,6 +4,7 @@
 # REVIEW_GATED = regex of app names, REVIEW_RESTART = regex of the restart command (default: pm2/systemctl restart|reload).
 # Needs jq. With REVIEW_GATED unset it does nothing.
 [ -n "$REVIEW_GATED" ] || exit 0
+command -v jq >/dev/null || { printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"review-gate needs jq to check this: install jq (brew install jq / apt install jq)"}}'; exit 0; }   # fail closed
 input=$(cat)
 cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // ""')
 re=${REVIEW_RESTART:-'(pm2|systemctl) +(restart|reload)'}

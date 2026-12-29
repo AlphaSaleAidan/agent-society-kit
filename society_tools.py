@@ -42,28 +42,43 @@ def cmd_say(args):
     print('Saved in the inbox (nothing typed into any window). The leader reads it with: society inbox')
 
 
-def _inbox_new(show_all=False):
-    pos_f = os.path.join(S.HOME, 'inbox.pos')
+def _inbox_lines():
     try:
-        lines = open(inbox_file()).read().splitlines()
+        return open(inbox_file()).read().splitlines()
     except OSError:
-        lines = []
-    pos = 0 if show_all else int((open(pos_f).read().strip() or 0) if os.path.exists(pos_f) else 0)
-    pos = min(pos, len(lines))
-    with open(pos_f, 'w') as f:
-        f.write(str(len(lines)))
+        return []
+
+
+def _inbox_new(show_all=False):
+    """New lines since the shared cursor, which only plain `society inbox` moves (under a lock, so two readers never skip or repeat)."""
+    os.makedirs(S.HOME, exist_ok=True)
+    pos_f = os.path.join(S.HOME, 'inbox.pos')
+    with open(pos_f, 'a+') as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        f.seek(0)
+        lines = _inbox_lines()
+        pos = 0 if show_all else min(int(f.read().strip() or 0), len(lines))
+        f.seek(0); f.truncate(); f.write(str(len(lines)))
     return lines[pos:]
+
+
+def _show(lines):
+    for ln in lines:
+        at, by, text = (ln.split('\t', 2) + ['', ''])[:3]
+        print(f'{at} [{by}] {text}', flush=True)
 
 
 def cmd_inbox(args):
     follow, show_all = '--follow' in args, '--all' in args
+    if not follow:
+        return _show(_inbox_new(show_all))
+    # --follow watches from where the file ends now (or the start with --all) and never moves the shared cursor,
+    # so the leader's own `society inbox` still gets every line
+    pos = 0 if show_all else len(_inbox_lines())
     while True:
-        for ln in _inbox_new(show_all):
-            at, by, text = (ln.split('\t', 2) + ['', ''])[:3]
-            print(f'{at} [{by}] {text}', flush=True)
-        show_all = False
-        if not follow:
-            return
+        lines = _inbox_lines()
+        _show(lines[pos:])
+        pos = len(lines)
         time.sleep(float(os.environ.get('SOCIETY_INBOX_EVERY', '5')))
 
 
