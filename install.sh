@@ -16,6 +16,7 @@ bash "$kit/upgrade.sh" || echo "install: the older-kit upgrade did not finish (s
 mkdir -p "$bin" "$HOME/.claude/agents" "$HOME/.claude/skills/agent-society" "$HOME/.agent-society"
 chmod +x "$kit/society.py"
 ln -sf "$kit/society.py" "$bin/society"
+for t in link-check secret-in post-once; do ln -sf "$kit/bin/$t" "$bin/$t"; done   # the rules and send-guard tell agents to run these
 cp "$kit/seats/society-md-writer.md" "$kit/seats/society-sheriff.md" "$HOME/.claude/agents/"
 for s in "$kit"/skills/*/; do mkdir -p "$HOME/.claude/skills/$(basename "$s")"; cp "$s/SKILL.md" "$HOME/.claude/skills/$(basename "$s")/SKILL.md"; done
 

@@ -8,7 +8,9 @@ command -v jq >/dev/null || { printf '%s\n' '{"hookSpecificOutput":{"hookEventNa
 input=$(cat)
 cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // ""')
 re=${REVIEW_RESTART:-'(pm2|systemctl) +(restart|reload)'}
-app=$(printf '%s' "$cmd" | grep -oE "$re +($REVIEW_GATED)" | awk '{print $NF}' | head -1)
+# any restart/reload that names a gated app anywhere after it (flags, .service, several apps), or `all`
+app=$(printf '%s' "$cmd" | grep -oE "$re.*" | grep -oE "(^|[^A-Za-z0-9_-])(($REVIEW_GATED)|all)([^A-Za-z0-9_-]|$)" | grep -oE "[A-Za-z0-9_-]+" | grep -vx "restart\|reload" | head -1)
+[ "$app" = all ] && app=$(printf '%s' "$REVIEW_GATED" | cut -d'|' -f1)   # `all` restarts every gated app: needs the first one's review at least
 [ -z "$app" ] && exit 0
 marker="${REVIEW_MARKERS:-/tmp}/review-ok-$app"
 [ -f "$marker" ] && [ -n "$(find "$marker" -mmin "-${REVIEW_MAX_AGE_MIN:-90}" 2>/dev/null)" ] && exit 0

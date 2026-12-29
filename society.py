@@ -430,6 +430,7 @@ def installed_links(kit):
     """What install.sh puts outside the kit: (path, wanted) where wanted is ('symlink', target) or file bytes."""
     h = os.path.expanduser('~')
     out = [(os.path.join(h, '.local/bin/society'), ('symlink', os.path.join(kit, 'society.py')))]
+    out += [(os.path.join(h, '.local/bin', t), ('symlink', os.path.join(kit, 'bin', t))) for t in ('link-check', 'secret-in', 'post-once')]
     for n in ('society-md-writer.md', 'society-sheriff.md'):
         out.append((os.path.join(h, '.claude/agents', n), open(os.path.join(kit, 'seats', n), 'rb').read()))
     for sk in sorted(os.listdir(os.path.join(kit, 'skills'))):

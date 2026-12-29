@@ -43,6 +43,10 @@ if shutil.which('jq'):
     assert 'deny' in sh([r], cmd, {'REVIEW_GATED': 'pay', 'REVIEW_MARKERS': mk}).stdout
     open(os.path.join(mk, 'review-ok-pay'), 'w').close()
     assert sh([r], cmd, {'REVIEW_GATED': 'pay', 'REVIEW_MARKERS': mk}).stdout.strip() == ''
+    mk2 = tempfile.mkdtemp()   # other command forms of the same restart are gated too
+    for c in ('pm2 restart --update-env pay', 'systemctl restart pay.service', 'pm2 restart all', 'pm2 reload web pay'):
+        assert 'deny' in sh([r], json.dumps({'tool_input': {'command': c}}), {'REVIEW_GATED': 'pay', 'REVIEW_MARKERS': mk2}).stdout, c
+    assert sh([r], json.dumps({'tool_input': {'command': 'pm2 restart web'}}), {'REVIEW_GATED': 'pay', 'REVIEW_MARKERS': mk2}).stdout.strip() == ''
 # without jq every hook refuses (fails closed) instead of letting the send through unchecked
 nojq = tempfile.mkdtemp()
 for d in os.environ['PATH'].split(os.pathsep):

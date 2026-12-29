@@ -15,6 +15,7 @@ cd /tmp/kit
 bash install.sh
 export PATH="$HOME/.local/bin:$PATH"
 society board | grep -q "No orders yet" || fail "society board on a new install"
+for t in link-check secret-in post-once; do command -v $t >/dev/null || fail "$t not on PATH after install"; done
 test -f "$HOME/.claude/agents/society-md-writer.md" || fail "seats not installed"
 test -f "$HOME/.claude/skills/agent-society/SKILL.md" || fail "skill not installed"
 python3 tests/test_society.py
